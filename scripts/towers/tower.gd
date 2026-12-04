@@ -75,7 +75,7 @@ func _live_zombies() -> Array:
 
 
 ## TODO (Member 1): handle special behaviors from stats["special"]:
-## pierce, buff_adjacent, buff_and_repair, rolls_path.
+## buff_adjacent, buff_and_repair, rolls_path.
 func _attack(target: Shape) -> void:
 	_shot_pos = target.global_position
 	_shot_time = SHOT_DURATION
@@ -84,6 +84,8 @@ func _attack(target: Shape) -> void:
 	match stats["special"]:
 		"splash", "splash_slow":
 			_splash(target.global_position, damage)
+		"pierce":
+			_pierce(target.global_position, damage)
 		_:
 			target.take_damage(damage)
 
@@ -96,6 +98,17 @@ func _splash(center: Vector2, damage: float) -> void:
 			z.take_damage(damage)
 			if slows:
 				z.apply_slow(float(stats["slow_mult"]), float(stats["slow_duration"]))
+
+
+func _pierce(toward: Vector2, damage: float) -> void:
+	var direction := global_position.direction_to(toward)
+	var end := global_position + direction * float(stats["range"])
+	_shot_pos = end  # beam is drawn across the whole line, not just to the target
+	for z in _live_zombies():
+		var zombie_pos: Vector2 = z.global_position
+		var closest := Geometry2D.get_closest_point_to_segment(zombie_pos, global_position, end)
+		if zombie_pos.distance_to(closest) <= z.radius + float(stats["pierce_width"]):
+			z.take_damage(damage)
 
 
 func _draw() -> void:
