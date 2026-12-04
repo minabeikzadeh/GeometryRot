@@ -3,17 +3,25 @@ extends Shape
 ## OWNER: Member 1 and Member 3.
 
 const SHOT_DURATION := 0.12
+const BUFF_COLOR := Color("#ff7de1")
+const SUPPORT_SPECIALS := ["buff_adjacent", "buff_and_repair"]
 
 var shape_id: String = ""
 var stats: Dictionary = {}
 var cell: Vector2i = Vector2i.ZERO
 var fire_cooldown: float = 0.0
-var buff_multiplier: float = 1.0  # set by Pentagon/Hexagon support (TODO Member 1)
+var buff_multiplier: float = 1.0  # strongest Pentagon/Hexagon buff from a neighbor
 var infect_progress: float = 0.0  # filled by InfectionSystem (Member 2)
 var selected: bool = false
 
 var _shot_pos: Vector2 = Vector2.ZERO
 var _shot_time: float = 0.0
+var _grid: GridManager = null
+
+
+func _ready() -> void:
+	# GameManager.place_tower and MergeManager always add towers as children of the Grid.
+	_grid = get_parent() as GridManager
 
 
 func setup(id: String) -> void:
@@ -44,6 +52,9 @@ func pop() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_buff()
+	if stats["special"] == "buff_and_repair":
+		_repair_neighbors(delta)
 	if _shot_time > 0.0:
 		_shot_time -= delta
 		queue_redraw()
@@ -56,6 +67,26 @@ func _process(delta: float) -> void:
 	if target:
 		_attack(target)
 		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier)
+
+
+## Re-reads neighbors every frame so place, merge, sale, and infection never leave a
+## stale buff. The strongest neighbor wins; buffs do not stack.
+func _update_buff() -> void:
+	var best := 1.0
+	if _grid:
+		for n in _grid.get_adjacent_towers(cell):
+			if n.stats["special"] in SUPPORT_SPECIALS:
+				best = maxf(best, float(n.stats["buff_mult"]))
+	if not is_equal_approx(best, buff_multiplier):
+		buff_multiplier = best
+		queue_redraw()
+
+
+func _repair_neighbors(delta: float) -> void:
+	if _grid == null:
+		return
+	for n in _grid.get_adjacent_towers(cell):
+		n.heal(float(stats["repair_per_sec"]) * delta)
 
 
 func _find_target() -> Shape:
@@ -75,7 +106,7 @@ func _live_zombies() -> Array:
 
 
 ## TODO (Member 1): handle special behaviors from stats["special"]:
-## buff_adjacent, buff_and_repair, rolls_path.
+## rolls_path (Spike Ball, issue #4).
 func _attack(target: Shape) -> void:
 	_shot_pos = target.global_position
 	_shot_time = SHOT_DURATION
@@ -113,6 +144,8 @@ func _pierce(toward: Vector2, damage: float) -> void:
 
 func _draw() -> void:
 	super._draw()
+	if buff_multiplier > 1.0:
+		draw_arc(Vector2.ZERO, radius * 0.45, 0.0, TAU, 24, BUFF_COLOR, 2.0, true)
 	if selected:
 		draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 40, Color.WHITE, 2.0, true)
 	if _shot_time > 0.0:
