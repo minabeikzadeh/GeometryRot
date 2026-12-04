@@ -75,7 +75,7 @@ func _live_zombies() -> Array:
 
 
 ## TODO (Member 1): handle special behaviors from stats["special"]:
-## pierce, slow from splash_slow, buff_adjacent, buff_and_repair, rolls_path.
+## pierce, buff_adjacent, buff_and_repair, rolls_path.
 func _attack(target: Shape) -> void:
 	_shot_pos = target.global_position
 	_shot_time = SHOT_DURATION
@@ -90,9 +90,12 @@ func _attack(target: Shape) -> void:
 
 func _splash(center: Vector2, damage: float) -> void:
 	var splash_radius := float(stats["splash_radius"])
+	var slows: bool = stats["special"] == "splash_slow"
 	for z in _live_zombies():
 		if z.global_position.distance_to(center) <= splash_radius:
 			z.take_damage(damage)
+			if slows:
+				z.apply_slow(float(stats["slow_mult"]), float(stats["slow_duration"]))
 
 
 func _draw() -> void:

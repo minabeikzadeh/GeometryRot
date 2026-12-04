@@ -7,6 +7,7 @@ extends Shape
 
 const CRACK_GLOW := Color("#a6ff3a")
 const GLITCH_COLOR := Color("#ff3bd4")
+const SLOW_TINT := Color("#7fb8ff")
 
 var zombie_id: String = ""
 var stats: Dictionary = {}
@@ -19,6 +20,7 @@ var _vert_angle := PackedFloat32Array()
 var _crack_idx: Array[int] = []
 var _time: float = 0.0
 var _glitch: float = 0.0
+var _slow_time: float = 0.0
 
 
 func _ready() -> void:
@@ -69,11 +71,23 @@ func _build_deformation() -> void:
 		_crack_idx.append(rng.randi_range(0, n - 1))
 
 
+## Called by Oval splash. Jagged Triangles (ignore_slow) shrug it off.
+func apply_slow(mult: float, duration: float) -> void:
+	if stats["special"] == "ignore_slow":
+		return
+	speed_multiplier = minf(speed_multiplier, mult)
+	_slow_time = maxf(_slow_time, duration)
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_glitch = maxf(0.0, _glitch - delta)
 	if randf() < delta * 0.4:
 		_glitch = 0.12
+	if _slow_time > 0.0:
+		_slow_time -= delta
+		if _slow_time <= 0.0:
+			speed_multiplier = 1.0
 	queue_redraw()
 
 	if path_follow == null:
@@ -102,7 +116,10 @@ func _draw() -> void:
 
 	var outline := pts.duplicate()
 	outline.append(pts[0])
-	draw_polyline(outline, shape_color.lightened(0.25), 2.5, true)
+	var edge := shape_color.lightened(0.25)
+	if _slow_time > 0.0:
+		edge = edge.lerp(SLOW_TINT, 0.6)
+	draw_polyline(outline, edge, 2.5, true)
 
 	# Cracks: dark line with a thin toxic-green glow beside it
 	for idx in _crack_idx:
