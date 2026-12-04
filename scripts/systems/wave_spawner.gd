@@ -56,3 +56,21 @@ func _on_zombie_gone() -> void:
 	alive_in_wave -= 1
 	if alive_in_wave <= 0 and not _spawning:
 		GameEvents.wave_cleared.emit(current_wave)
+
+# INFECTION CHANGE: start where tower is and with side count for converted towers.
+func spawn_zombie(zombie_id: String, path_progress: float = 0.0, shape_sides: int = 0) -> Zombie:
+	var follow := PathFollow2D.new()
+	follow.loop = false
+	follow.rotates = false
+	path.add_child(follow)
+	#start at the infection site; normal wave spawns default to zero.
+	follow.progress = path_progress
+	var z: Zombie = zombie_scene.instantiate()
+	#pass along the converted tower's side count.
+	z.setup(zombie_id, shape_sides)
+	z.path_follow = follow
+	get_parent().add_child(z)
+	z.global_position = follow.global_position
+	alive_in_wave += 1
+	GameEvents.zombie_spawned.emit(z)
+	return z
