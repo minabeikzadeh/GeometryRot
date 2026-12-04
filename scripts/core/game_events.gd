@@ -26,3 +26,6 @@ signal zombie_spawned(zombie: Node2D)
 signal zombie_killed(zombie: Node2D, edge_reward: int)
 signal zombie_reached_core(zombie: Node2D)
 signal tower_infected(tower: Node2D)
+## Emitted by a dying split_on_death zombie BEFORE zombie_killed, so the spawner counts
+## the children before it counts the parent's death (otherwise the wave could clear early).
+signal zombie_split(zombie: Node2D, child_id: String, count: int)

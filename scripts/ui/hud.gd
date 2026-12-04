@@ -3,7 +3,11 @@ extends CanvasLayer
 
 @export var game_manager: GameManager
 
+const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
+
+var speed_button: Button
 var _toast_tween: Tween
+var _speed_index := 0
 
 @onready var edges_label: Label = $Root/TopBar/EdgesLabel
 @onready var core_label: Label = $Root/TopBar/CoreLabel
@@ -41,6 +45,48 @@ func _ready() -> void:
 			game_manager.start_first_wave()
 			$Root/StartWaveButton.hide()
 	)
+	_build_speed_button()
+
+
+## Fast forward: cycles 1x -> 2x -> 3x -> 1x. Scales Engine.time_scale, so every timer,
+## tween and movement speeds up together. Towers hit instantly, so nothing tunnels at 3x.
+func _build_speed_button() -> void:
+	speed_button = Button.new()
+	speed_button.name = "SpeedButton"
+	speed_button.focus_mode = Control.FOCUS_NONE  # so Space/Enter don't re-trigger it
+	speed_button.tooltip_text = "Game speed (F)"
+	$Root.add_child(speed_button)
+	speed_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	speed_button.offset_left = -290.0
+	speed_button.offset_top = -56.0
+	speed_button.offset_right = -196.0
+	speed_button.offset_bottom = -16.0
+	speed_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	speed_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	speed_button.pressed.connect(cycle_speed)
+	_apply_speed()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode == KEY_F:
+		cycle_speed()
+		get_viewport().set_input_as_handled()
+
+
+func cycle_speed() -> void:
+	_speed_index = (_speed_index + 1) % SPEEDS.size()
+	_apply_speed()
+
+
+func _apply_speed() -> void:
+	Engine.time_scale = SPEEDS[_speed_index]
+	speed_button.text = "▶ %dx" % int(SPEEDS[_speed_index])
+
+
+func _exit_tree() -> void:
+	# time_scale is global; reset it so the menu and win/lose screens run at normal speed.
+	Engine.time_scale = 1.0
 
 
 func show_toast(text: String, color: Color = Color.WHITE) -> void:

@@ -55,7 +55,8 @@ func _process(delta: float) -> void:
 	var target := _find_target()
 	if target:
 		_attack(target)
-		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier)
+		var slime := SlimePuddle.fire_rate_multiplier_at(global_position, get_tree())
+		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier * slime)
 
 
 func _find_target() -> Shape:
@@ -69,30 +70,13 @@ func _find_target() -> Shape:
 	return best
 
 
-## Zombies still alive this frame (a dying zombie is only freed at the end of the frame).
-func _live_zombies() -> Array:
-	return get_tree().get_nodes_in_group("zombies").filter(func(z): return z.health > 0.0)
-
-
 ## TODO (Member 1): handle special behaviors from stats["special"]:
-## pierce, slow from splash_slow, buff_adjacent, buff_and_repair, rolls_path.
+## pierce, splash, splash_slow, buff_adjacent, buff_and_repair, rolls_path.
 func _attack(target: Shape) -> void:
 	_shot_pos = target.global_position
 	_shot_time = SHOT_DURATION
 	queue_redraw()
-	var damage := float(stats["damage"]) * buff_multiplier
-	match stats["special"]:
-		"splash", "splash_slow":
-			_splash(target.global_position, damage)
-		_:
-			target.take_damage(damage)
-
-
-func _splash(center: Vector2, damage: float) -> void:
-	var splash_radius := float(stats["splash_radius"])
-	for z in _live_zombies():
-		if z.global_position.distance_to(center) <= splash_radius:
-			z.take_damage(damage)
+	target.take_damage(float(stats["damage"]) * buff_multiplier)
 
 
 func _draw() -> void:
@@ -104,6 +88,3 @@ func _draw() -> void:
 		var end: Vector2 = to_local(_shot_pos)
 		draw_line(Vector2.ZERO, end, Color(shape_color, a), 3.0, true)
 		draw_circle(end, 2.0 + 5.0 * a, Color(1, 1, 1, a))
-		var splash_radius := float(stats.get("splash_radius", 0.0))
-		if splash_radius > 0.0:
-			draw_arc(end, splash_radius, 0.0, TAU, 32, Color(shape_color, 0.6 * a), 2.0, true)
