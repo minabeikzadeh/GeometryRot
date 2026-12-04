@@ -1,0 +1,69 @@
+From 6f4bfacaa6fa5c41ebb5f280226b9c943bd83d86 Mon Sep 17 00:00:00 2001
+From: aryac2004 <184565089+aryac2004@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 16:11:04 +0000
+Subject: [PATCH 2/6] Drop slime from Melting Circles and slow towers standing
+ in it
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EZZzsMwheAJVDaQdJnzVyv
+---
+ scripts/towers/tower.gd   |  3 ++-
+ scripts/zombies/zombie.gd | 16 ++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/towers/tower.gd b/scripts/towers/tower.gd
+index 0341ec3..28b9019 100644
+--- a/scripts/towers/tower.gd
++++ b/scripts/towers/tower.gd
+@@ -55,7 +55,8 @@ func _process(delta: float) -> void:
+ 	var target := _find_target()
+ 	if target:
+ 		_attack(target)
+-		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier)
++		var slime := SlimePuddle.fire_rate_multiplier_at(global_position, get_tree())
++		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier * slime)
+ 
+ 
+ func _find_target() -> Shape:
+diff --git a/scripts/zombies/zombie.gd b/scripts/zombies/zombie.gd
+index b0fdf12..c86469e 100644
+--- a/scripts/zombies/zombie.gd
++++ b/scripts/zombies/zombie.gd
+@@ -19,6 +19,7 @@ var _vert_angle := PackedFloat32Array()
+ var _crack_idx: Array[int] = []
+ var _time: float = 0.0
+ var _glitch: float = 0.0
++var _slime_timer: float = 0.0
+ 
+ 
+ func _ready() -> void:
+@@ -80,11 +81,26 @@ func _process(delta: float) -> void:
+ 		return
+ 	path_follow.progress += float(stats["speed"]) * speed_multiplier * delta
+ 	global_position = path_follow.global_position
++	if stats.get("special", "") == "slime_trail":
++		_update_slime(delta)
+ 	if path_follow.progress_ratio >= 1.0:
+ 		GameEvents.zombie_reached_core.emit(self)
+ 		_cleanup()
+ 
+ 
++## Drops a SlimePuddle every slime_interval seconds. The puddle goes on our parent
++## (the level), not on us, so the trail stays behind after this zombie dies.
++func _update_slime(delta: float) -> void:
++	_slime_timer -= delta
++	if _slime_timer > 0.0:
++		return
++	_slime_timer = float(stats["slime_interval"])
++	var puddle := SlimePuddle.new()
++	puddle.setup(stats)
++	get_parent().add_child(puddle)
++	puddle.global_position = global_position
++
++
+ func _draw() -> void:
+ 	var n := _vert_scale.size()
+ 	if n == 0:
+-- 
+2.43.0
+

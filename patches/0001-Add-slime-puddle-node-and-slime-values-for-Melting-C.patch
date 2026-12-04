@@ -1,0 +1,94 @@
+From dd0a0597aa1d3c96986927127c63a26a970a823e Mon Sep 17 00:00:00 2001
+From: aryac2004 <184565089+aryac2004@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 16:11:00 +0000
+Subject: [PATCH 1/6] Add slime puddle node and slime values for Melting Circle
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EZZzsMwheAJVDaQdJnzVyv
+---
+ data/zombies.json               |  2 +-
+ scripts/zombies/slime_puddle.gd | 60 +++++++++++++++++++++++++++++++++
+ 2 files changed, 61 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/zombies/slime_puddle.gd
+
+diff --git a/data/zombies.json b/data/zombies.json
+index 67f2a96..1753346 100644
+--- a/data/zombies.json
++++ b/data/zombies.json
+@@ -1,6 +1,6 @@
+ {
+ 	"cracked_square":  {"name": "Cracked Square",  "sides": 4,  "health": 160, "speed": 70.0,  "contact_damage": 10.0, "reward": 12, "infect_time": 4.0, "color": "#8a7a3a", "special": ""},
+-	"melting_circle":  {"name": "Melting Circle",  "sides": 24, "health": 50,  "speed": 115.0,  "contact_damage": 5.0,  "reward": 8,  "infect_time": 3.0, "color": "#4a9a4a", "special": "slime_trail"},
++	"melting_circle":  {"name": "Melting Circle",  "sides": 24, "health": 50,  "speed": 115.0,  "contact_damage": 5.0,  "reward": 8,  "infect_time": 3.0, "color": "#4a9a4a", "special": "slime_trail", "slime_interval": 0.35, "slime_lifetime": 4.0, "slime_radius": 56.0, "slime_fire_rate_mult": 0.6},
+ 	"jagged_triangle": {"name": "Jagged Triangle", "sides": 3,  "health": 35,  "speed": 165.0, "contact_damage": 8.0,  "reward": 7,  "infect_time": 2.5, "color": "#9a4a5a", "special": "ignore_slow"},
+ 	"hexagon_host":    {"name": "Hexagon Host",    "sides": 6,  "health": 90,  "speed": 85.0,  "contact_damage": 8.0,  "reward": 15, "infect_time": 3.5, "color": "#7a4a9a", "special": "split_on_death", "split_into": "jagged_triangle", "split_count": 2}
+ }
+diff --git a/scripts/zombies/slime_puddle.gd b/scripts/zombies/slime_puddle.gd
+new file mode 100644
+index 0000000..99ec992
+--- /dev/null
++++ b/scripts/zombies/slime_puddle.gd
+@@ -0,0 +1,60 @@
++class_name SlimePuddle
++extends Node2D
++## A blob of slime dropped by a Melting Circle. While it lasts, towers within
++## `radius` fire slower (their fire rate is multiplied by `fire_rate_mult`).
++## Puddles do not stack: a tower standing in three puddles is slowed as much as
++## the strongest one, so a crowd of circles cannot freeze a tower completely.
++## OWNER: Member 2.
++
++const SLIME_COLOR := Color("#7dff4a")
++
++var radius: float = 56.0
++var lifetime: float = 4.0
++var fire_rate_mult: float = 1.0
++
++var _age: float = 0.0
++var _blob := PackedVector2Array()
++
++
++## Returns the fire rate multiplier for a tower at `pos`: 1.0 if no puddle reaches it,
++## otherwise the strongest (lowest) multiplier among the puddles in range.
++## Towers call this when they reload, so the slime code stays in one file.
++static func fire_rate_multiplier_at(pos: Vector2, tree: SceneTree) -> float:
++	var mult: float = 1.0
++	for p in tree.get_nodes_in_group("slime"):
++		var puddle := p as SlimePuddle
++		if puddle and pos.distance_to(puddle.global_position) <= puddle.radius:
++			mult = minf(mult, puddle.fire_rate_mult)
++	return mult
++
++
++func setup(stats: Dictionary) -> void:
++	radius = float(stats["slime_radius"])
++	lifetime = float(stats["slime_lifetime"])
++	fire_rate_mult = float(stats["slime_fire_rate_mult"])
++
++
++func _ready() -> void:
++	add_to_group("slime")
++	z_index = -1  # under towers, zombies, and grid lines
++	# Irregular blob so the trail does not look like a row of circles.
++	var n := 10
++	for i in n:
++		var a := TAU * float(i) / float(n)
++		_blob.append(Vector2(cos(a), sin(a)) * randf_range(7.0, 12.0))
++	rotation = randf() * TAU
++
++
++func _process(delta: float) -> void:
++	_age += delta
++	if _age >= lifetime:
++		queue_free()
++		return
++	queue_redraw()
++
++
++func _draw() -> void:
++	var fade: float = 1.0 - _age / lifetime
++	draw_colored_polygon(_blob, Color(SLIME_COLOR, 0.45 * fade))
++	# Faint ring shows the area that slows towers.
++	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(SLIME_COLOR, 0.06 * fade), 1.0, true)
+-- 
+2.43.0
+

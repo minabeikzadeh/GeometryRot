@@ -14,6 +14,7 @@ var _spawning: bool = false
 func _ready() -> void:
 	GameEvents.zombie_killed.connect(func(_z, _r): _on_zombie_gone())
 	GameEvents.zombie_reached_core.connect(func(_z): _on_zombie_gone())
+	GameEvents.zombie_split.connect(_on_zombie_split)
 
 
 func start_next_wave() -> void:
@@ -37,11 +38,14 @@ func _run_wave(wave: Dictionary) -> void:
 		GameEvents.wave_cleared.emit(current_wave)
 
 
-func spawn_zombie(zombie_id: String) -> Zombie:
+## Spawns a zombie on the path. `progress` is the distance along the path in pixels
+## (0 = the entrance); split children use it to appear where their parent died.
+func spawn_zombie(zombie_id: String, progress: float = 0.0) -> Zombie:
 	var follow := PathFollow2D.new()
 	follow.loop = false
 	follow.rotates = false
 	path.add_child(follow)
+	follow.progress = progress
 	var z: Zombie = zombie_scene.instantiate()
 	z.setup(zombie_id)
 	z.path_follow = follow
@@ -50,6 +54,17 @@ func spawn_zombie(zombie_id: String) -> Zombie:
 	alive_in_wave += 1
 	GameEvents.zombie_spawned.emit(z)
 	return z
+
+
+## Spawns the children of a split_on_death zombie, spread out along the path around the
+## spot where it died (split_spread px apart) so they do not stack on one point.
+func _on_zombie_split(parent: Zombie, child_id: String, count: int) -> void:
+	var center: float = parent.path_follow.progress if parent.path_follow else 0.0
+	var spread: float = float(parent.stats.get("split_spread", 0.0))
+	for i in count:
+		var offset: float = (float(i) - float(count - 1) / 2.0) * spread
+		var child := spawn_zombie(child_id, maxf(0.0, center + offset))
+		child.pop_in()
 
 
 func _on_zombie_gone() -> void:
