@@ -26,6 +26,19 @@ func _ready() -> void:
 	add_to_group("zombies")
 	_time = randf() * 10.0
 
+# INFECTION CHANGE: a converted zombie can keep the original tower's side count
+func setup(id: String, shape_sides: int = 0) -> void:
+	zombie_id = id
+	stats = GameData.zombies[id]
+	radius = 12.0
+	# normal zombies still use their configured side count
+	sides = shape_sides if shape_sides > 0 else int(stats["sides"])
+	shape_color = Color(stats["color"])
+	max_health = stats["health"]
+	health = max_health
+	_build_deformation()
+	queue_redraw()
+
 
 func setup(id: String) -> void:
 	zombie_id = id
@@ -120,11 +133,18 @@ func _draw() -> void:
 			ghost.append(p + off)
 		draw_polyline(ghost, Color(GLITCH_COLOR, 0.6), 1.5, true)
 
-
+#INFECTION CHANGE: 
 func _on_death() -> void:
-	GameEvents.zombie_killed.emit(self, int(stats["reward"]))
-	# TODO (Member 2): if stats["special"] == "split_on_death", spawn split_into x split_count.
+	if is_queued_for_deletion():
+		return
 	_cleanup()
+
+	if stats.get("special") == "split_on_death" and is_instance_valid(path_follow):
+		# register the children before the parent's death can clear the wave
+		split_requested.emit(
+			str(stats["split_into"]), int(stats["split_count"]), path_follow.progress
+		)
+	GameEvents.zombie_killed.emit(self, int(stats["reward"]))
 
 
 func _cleanup() -> void:
