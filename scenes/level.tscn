@@ -54,9 +54,11 @@ script = ExtResource("5_merge")
 grid = NodePath("../Grid")
 tower_scene = ExtResource("7_tower")
 
-[node name="InfectionSystem" type="Node" parent="." node_paths=PackedStringArray("grid")]
+[node name="InfectionSystem" type="Node" parent="." node_paths=PackedStringArray("grid", "spawner")]
 script = ExtResource("6_inf")
 grid = NodePath("../Grid")
+;INFECTION CHANGE: connecting spawner
+spawner = NodePath("../Spawner")
 
 [node name="HUD" parent="." node_paths=PackedStringArray("game_manager") instance=ExtResource("9_hud")]
 game_manager = NodePath("..")
