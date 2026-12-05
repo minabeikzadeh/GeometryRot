@@ -80,6 +80,12 @@ func _attack(target: Shape) -> void:
 
 func _draw() -> void:
 	super._draw()
+	#INFECTION CHANGE: drawing pink infection meter
+	if infect_progress > 0.0:
+		var bar := Rect2(-12.0, -radius - 7.0, 24.0, 3.0)
+		draw_rect(bar, Color(0.15, 0.05, 0.1, 0.95))
+		bar.size.x *= infect_progress
+		draw_rect(bar, Color("#ff58aa"))
 	if selected:
 		draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 40, Color.WHITE, 2.0, true)
 	if _shot_time > 0.0:
