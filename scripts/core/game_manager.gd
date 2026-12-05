@@ -76,6 +76,10 @@ func _handle_tower_click(t: Tower) -> void:
 		_clear_selection()
 		GameEvents.merge_requested.emit(first, t)
 
+# INFECTION CHANGE: clears the merge selector if this tower was selected.
+func _on_tower_removed(tower: Node2D, _cell: Vector2i) -> void:
+	if selected_tower == tower:
+		_clear_selection()
 
 func _clear_selection() -> void:
 	if is_instance_valid(selected_tower):
