@@ -66,7 +66,8 @@ func _process(delta: float) -> void:
 	var target := _find_target()
 	if target:
 		_attack(target)
-		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier)
+		var slime := SlimePuddle.fire_rate_multiplier_at(global_position, get_tree())
+		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier * slime)
 
 
 ## Re-reads neighbors every frame so place, merge, sale, and infection never leave a
@@ -92,15 +93,14 @@ func _repair_neighbors(delta: float) -> void:
 func _find_target() -> Shape:
 	var best: Shape = null
 	var best_dist: float = float(stats["range"])
-	for z in get_tree().get_nodes_in_group("zombies"):
-		var d := global_position.distance_to(z.global_position)
+	for z in _live_zombies():
+		var d: float = global_position.distance_to(z.global_position)
 		if d <= best_dist:
 			best_dist = d
 			best = z
 	return best
 
 
-## Zombies still alive this frame (a dying zombie is only freed at the end of the frame).
 func _live_zombies() -> Array:
 	return get_tree().get_nodes_in_group("zombies").filter(func(z): return z.health > 0.0)
 
@@ -153,6 +153,3 @@ func _draw() -> void:
 		var end: Vector2 = to_local(_shot_pos)
 		draw_line(Vector2.ZERO, end, Color(shape_color, a), 3.0, true)
 		draw_circle(end, 2.0 + 5.0 * a, Color(1, 1, 1, a))
-		var splash_radius := float(stats.get("splash_radius", 0.0))
-		if splash_radius > 0.0:
-			draw_arc(end, splash_radius, 0.0, TAU, 32, Color(shape_color, 0.6 * a), 2.0, true)

@@ -84,6 +84,6 @@ func _infect(tower: Tower) -> void:
 	if _spawner == null:
 		return
 	var zombie_id: String = ZOMBIE_FOR_SHAPE.get(tower.shape_id, "cracked_square")
-	var z := _spawner.spawn_zombie(zombie_id)
 	var path := _spawner.path
-	z.path_follow.progress = path.curve.get_closest_offset(path.to_local(pos))
+	var progress := path.curve.get_closest_offset(path.to_local(pos))
+	_spawner.spawn_zombie(zombie_id, progress)

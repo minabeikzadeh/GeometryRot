@@ -24,6 +24,8 @@ var _crack_idx: Array[int] = []
 var _time: float = 0.0
 var _glitch: float = 0.0
 var _slow_time: float = 0.0
+var _slime_timer: float = 0.0
+var _gone: bool = false  # killed or reached the Core; waiting for queue_free
 
 
 func _ready() -> void:
@@ -82,7 +84,17 @@ func apply_slow(mult: float, duration: float) -> void:
 	_slow_time = maxf(_slow_time, duration)
 
 
+## Ignore hits after death. queue_free only happens at the end of the frame, so without
+## this a second tower (or a splash) hitting the same frame would count the kill twice.
+func take_damage(amount: float) -> void:
+	if _gone or health <= 0.0:
+		return
+	super.take_damage(amount)
+
+
 func _process(delta: float) -> void:
+	if _gone:
+		return
 	_time += delta
 	_glitch = maxf(0.0, _glitch - delta)
 	if randf() < delta * 0.4:
@@ -107,9 +119,11 @@ func _process(delta: float) -> void:
 		return
 	path_follow.progress += step
 	global_position = path_follow.global_position
+	if stats.get("special", "") == "slime_trail":
+		_update_slime(delta)
 	if path_follow.progress_ratio >= 1.0:
-		GameEvents.zombie_reached_core.emit(self)
 		_cleanup()
+		GameEvents.zombie_reached_core.emit(self)
 
 
 func eat_reach() -> float:
@@ -122,6 +136,19 @@ func is_eating() -> bool:
 	if not is_instance_valid(eat_target):
 		return false
 	return global_position.distance_to(eat_target.global_position) <= eat_reach() + 1.0
+
+
+## Drops a SlimePuddle every slime_interval seconds. The puddle goes on our parent
+## (the level), not on us, so the trail stays behind after this zombie dies.
+func _update_slime(delta: float) -> void:
+	_slime_timer -= delta
+	if _slime_timer > 0.0:
+		return
+	_slime_timer = float(stats["slime_interval"])
+	var puddle := SlimePuddle.new()
+	puddle.setup(stats)
+	get_parent().add_child(puddle)
+	puddle.global_position = global_position
 
 
 func _draw() -> void:
@@ -167,12 +194,22 @@ func _draw() -> void:
 
 
 func _on_death() -> void:
+	# Split first: see the comment on GameEvents.zombie_split for why the order matters.
+	if stats.get("special", "") == "split_on_death":
+		GameEvents.zombie_split.emit(self, stats["split_into"], int(stats["split_count"]))
 	GameEvents.zombie_killed.emit(self, int(stats["reward"]))
-	# TODO (Member 2): if stats["special"] == "split_on_death", spawn split_into x split_count.
 	_cleanup()
 
 
+## Grow from small to full size, so split children visibly burst out of their parent.
+func pop_in() -> void:
+	scale = Vector2(0.3, 0.3)
+	create_tween().tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
+
+
 func _cleanup() -> void:
+	_gone = true
+	remove_from_group("zombies")  # towers stop targeting us this frame
 	if path_follow:
 		path_follow.queue_free()
 	queue_free()
