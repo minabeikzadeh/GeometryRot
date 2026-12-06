@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Edges, Core health, wave counter, shape picker, and short messages. OWNER: Member 3.
 
+const TutorialScript := preload("res://scripts/ui/tutorial.gd")
+
 @export var game_manager: GameManager
 
 var _toast_tween: Tween
@@ -18,6 +20,9 @@ func _ready() -> void:
 	GameEvents.wave_started.connect(
 		func(i): wave_label.text = "Wave %d / %d" % [i + 1, GameData.waves.size()]
 	)
+	GameEvents.wave_bonus.connect(
+		func(a): show_toast("Wave cleared! +%d Edges" % a, Color("#ffd24f"))
+	)
 	GameEvents.placement_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_completed.connect(
@@ -26,6 +31,9 @@ func _ready() -> void:
 	GameEvents.tower_selected.connect(
 		func(_t): show_toast("Now click an adjacent shape to merge", Color("#cfd8ff"))
 	)
+
+	_add_speed_button()
+	add_child(TutorialScript.new())
 
 	var group := ButtonGroup.new()
 	for id in ["triangle", "square", "circle", "pentagon"]:
@@ -52,3 +60,15 @@ func show_toast(text: String, color: Color = Color.WHITE) -> void:
 	_toast_tween = create_tween()
 	_toast_tween.tween_interval(1.4)
 	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.5)
+
+
+func _add_speed_button() -> void:
+	var b := Button.new()
+	b.text = "Speed: 1x"
+	b.toggle_mode = true
+	b.toggled.connect(
+		func(on):
+			Engine.time_scale = 2.0 if on else 1.0
+			b.text = "Speed: 2x" if on else "Speed: 1x"
+	)
+	$Root/TopBar.add_child(b)
