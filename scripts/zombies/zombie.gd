@@ -7,11 +7,14 @@ extends Shape
 
 const CRACK_GLOW := Color("#a6ff3a")
 const GLITCH_COLOR := Color("#ff3bd4")
+const EAT_GAP := 4.0
+const MAX_SIDE_SHIFT := 26.0
 const SLOW_TINT := Color("#7fb8ff")
 
 var zombie_id: String = ""
 var stats: Dictionary = {}
 var path_follow: PathFollow2D = null  # set by WaveSpawner when spawned
+var eat_target: Node2D = null
 var speed_multiplier: float = 1.0  # slowed by Oval, slime, etc.
 
 # Visual deformation (random per zombie, so no two look the same)
@@ -92,21 +95,46 @@ func _process(delta: float) -> void:
 
 	if path_follow == null:
 		return
-	path_follow.progress += float(stats["speed"]) * speed_multiplier * delta
+	var step := float(stats["speed"]) * speed_multiplier * delta
+	if is_instance_valid(eat_target):
+		var side := (eat_target.global_position - path_follow.global_position).limit_length(
+			MAX_SIDE_SHIFT
+		)
+		global_position = global_position.move_toward(path_follow.global_position + side, step)
+		return
+	if global_position.distance_to(path_follow.global_position) > 1.0:
+		global_position = global_position.move_toward(path_follow.global_position, step)
+		return
+	path_follow.progress += step
 	global_position = path_follow.global_position
 	if path_follow.progress_ratio >= 1.0:
 		GameEvents.zombie_reached_core.emit(self)
 		_cleanup()
 
 
+func eat_reach() -> float:
+	if not is_instance_valid(eat_target):
+		return 0.0
+	return radius + float(eat_target.radius) + EAT_GAP
+
+
+func is_eating() -> bool:
+	if not is_instance_valid(eat_target):
+		return false
+	return global_position.distance_to(eat_target.global_position) <= eat_reach() + 1.0
+
+
 func _draw() -> void:
 	var n := _vert_scale.size()
 	if n == 0:
 		return
+	var eating := is_eating()
 	var pts := PackedVector2Array()
 	for i in n:
 		var a := TAU * float(i) / float(n) - PI / 2.0 + _vert_angle[i]
 		var wobble := 1.0 + 0.04 * sin(_time * 6.0 + float(i) * 1.7)
+		if eating:
+			wobble = 1.0 + 0.12 * sin(_time * 16.0 + float(i) * 1.7)
 		pts.append(Vector2(cos(a), sin(a)) * radius * _vert_scale[i] * wobble)
 
 	var frac: float = clampf(health / max_health, 0.0, 1.0)

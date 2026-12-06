@@ -1,19 +1,89 @@
 class_name InfectionSystem
 extends Node
-## Zombies touching towers fill an infection timer. When full, the tower becomes a zombie.
-## OWNER: Member 2.
-## SKELETON ONLY: build this in weeks 7 (see docs/TASKS.md). Cut first if schedule slips.
+
+const DECAY_PER_SEC := 0.5
+const INFECTED_TINT := Color("#7dff3a")
+const ZOMBIE_FOR_SHAPE := {
+	"triangle": "jagged_triangle",
+	"diamond": "jagged_triangle",
+	"square": "cracked_square",
+	"rectangle": "cracked_square",
+	"circle": "melting_circle",
+	"oval": "melting_circle",
+	"pentagon": "hexagon_host",
+	"hexagon": "hexagon_host",
+	"spike_ball": "cracked_square",
+}
 
 @export var grid: GridManager
 @export var touch_distance: float = 56.0
 
+var _spawner: WaveSpawner = null
 
-func _process(_delta: float) -> void:
-	# TODO (Member 2):
-	# 1. For each zombie, find towers within touch_distance.
-	# 2. Add delta / zombie.stats["infect_time"] to tower.infect_progress
-	#    (slower if buffed by Pentagon).
-	# 3. If progress >= 1.0: remove the tower from the grid, spawn a zombie of the same shape
-	#    on the path at the nearest point, emit GameEvents.tower_infected.
-	# 4. Decay infect_progress when no zombie is touching.
-	pass
+
+func _ready() -> void:
+	_spawner = get_parent().get_node_or_null("Spawner") as WaveSpawner
+
+
+func _process(delta: float) -> void:
+	if grid == null:
+		return
+	var zombies := get_tree().get_nodes_in_group("zombies")
+	_assign_targets(zombies)
+	for tower in grid.occupied.values().duplicate():
+		if not is_instance_valid(tower):
+			continue
+		var rate := _infection_rate(tower, zombies)
+		if rate > 0.0:
+			tower.infect_progress = minf(1.0, tower.infect_progress + rate * delta)
+		elif tower.infect_progress > 0.0:
+			tower.infect_progress = maxf(0.0, tower.infect_progress - DECAY_PER_SEC * delta)
+		tower.modulate = Color.WHITE.lerp(INFECTED_TINT, tower.infect_progress * 0.8)
+		if tower.infect_progress >= 1.0:
+			_infect(tower)
+
+
+func _assign_targets(zombies: Array) -> void:
+	for z in zombies:
+		if z.health <= 0.0 or is_instance_valid(z.eat_target):
+			continue
+		var best: Tower = null
+		var best_dist := touch_distance
+		for tower in grid.occupied.values():
+			if not is_instance_valid(tower):
+				continue
+			var d: float = tower.global_position.distance_to(z.path_follow.global_position)
+			if d <= best_dist:
+				best_dist = d
+				best = tower
+		z.eat_target = best
+
+
+func _infection_rate(tower: Tower, zombies: Array) -> float:
+	var best := 0.0
+	for z in zombies:
+		if z.health <= 0.0:
+			continue
+		if z.eat_target != tower or not z.is_eating():
+			continue
+		var rate := 1.0 / maxf(0.1, float(z.stats["infect_time"]))
+		best = maxf(best, rate)
+	return best / maxf(1.0, tower.buff_multiplier)
+
+
+func _infect(tower: Tower) -> void:
+	var cell := tower.cell
+	var pos := tower.global_position
+	grid.free_cell(cell)
+	GameEvents.tower_removed.emit(tower, cell)
+	GameEvents.tower_infected.emit(tower)
+	for z in get_tree().get_nodes_in_group("zombies"):
+		if z.eat_target == tower:
+			z.eat_target = null
+	tower.queue_free()
+	if _spawner == null:
+		return
+	var zombie_id: String = ZOMBIE_FOR_SHAPE.get(tower.shape_id, "cracked_square")
+	var z := _spawner.spawn_zombie(zombie_id)
+	var path := _spawner.path
+	z.path_follow.progress = path.curve.get_closest_offset(path.to_local(pos))

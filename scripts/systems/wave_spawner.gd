@@ -28,7 +28,7 @@ func _run_wave(wave: Dictionary) -> void:
 	_spawning = true
 	for group in wave["groups"]:
 		for i in int(group["count"]):
-			spawn_zombie(group["zombie"])
+			spawn_zombie(group["zombie"], float(wave.get("hp_mult", 1.0)))
 			await get_tree().create_timer(float(group["interval"])).timeout
 	_spawning = false
 	# Every zombie may already be dead by the time spawning ends; the kill handler
@@ -37,13 +37,15 @@ func _run_wave(wave: Dictionary) -> void:
 		GameEvents.wave_cleared.emit(current_wave)
 
 
-func spawn_zombie(zombie_id: String) -> Zombie:
+func spawn_zombie(zombie_id: String, hp_mult: float = 1.0) -> Zombie:
 	var follow := PathFollow2D.new()
 	follow.loop = false
 	follow.rotates = false
 	path.add_child(follow)
 	var z: Zombie = zombie_scene.instantiate()
 	z.setup(zombie_id)
+	z.max_health *= hp_mult
+	z.health = z.max_health
 	z.path_follow = follow
 	get_parent().add_child(z)
 	z.global_position = follow.global_position

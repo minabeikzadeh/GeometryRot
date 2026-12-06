@@ -1,6 +1,7 @@
 class_name GameManager
 extends Node2D
-## owns the level state and ties systems together. OWNER: Member 3.
+## Level root script: owns the level state and ties systems together. OWNER: Member 3.
+## Also owns tower placement and selection for now (PlacementController can be split out later).
 
 enum State { PLAYING, WON, LOST }
 
@@ -11,13 +12,17 @@ enum State { PLAYING, WON, LOST }
 @export var end_screen_delay: float = 1.2
 
 var state: State = State.PLAYING
-var selected_shape_id: String = "triangle" 
+var selected_shape_id: String = "triangle"  # set by the HUD shape buttons
 var selected_tower: Tower = null  # first tower clicked for a merge
 
 
 func _ready() -> void:
 	GameEvents.level_lost.connect(func(): _end(State.LOST))
 	GameEvents.wave_cleared.connect(_on_wave_cleared)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func _process(_delta: float) -> void:
