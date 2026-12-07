@@ -1,9 +1,9 @@
 extends CanvasLayer
 ## Edges, Core health, wave counter, shape picker, and short messages. OWNER: Member 3.
 
-@export var game_manager: GameManager
-
 const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
+
+@export var game_manager: GameManager
 
 var speed_button: Button
 var _toast_tween: Tween
