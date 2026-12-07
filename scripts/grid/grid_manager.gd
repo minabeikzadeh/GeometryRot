@@ -51,10 +51,16 @@ func can_place(cell: Vector2i) -> bool:
 
 func occupy(cell: Vector2i, tower: Node2D) -> void:
 	occupied[cell] = tower
+	#balance change: A placement or merge can change the build preview when hovering with cursor
+	if cell == hover_cell:
+		queue_redraw()
 
 
 func free_cell(cell: Vector2i) -> void:
 	occupied.erase(cell)
+	#balance change: clear a removed tower's range even if cursor still hovered over it
+	if cell == hover_cell:
+		queue_redraw()
 
 
 ## Used by MergeManager, it returns the towers in the 4 neighboring cells.
@@ -84,12 +90,18 @@ func _draw() -> void:
 	# Hover highlight: green = can build here, red = blocked, faint white = tower (click to merge)
 	if in_bounds(hover_cell):
 		var rect := Rect2(Vector2(hover_cell) * cell_size, Vector2(cell_size, cell_size))
-		var ok := can_place(hover_cell)
-		var col := Color(0.3, 1.0, 0.5, 0.22) if ok else Color(1.0, 0.3, 0.3, 0.18)
-		if occupied.has(hover_cell):
+		# Balance change: Show a placed tower's attack range or an empty tile's build preview
+		var can_build := can_place(hover_cell)
+		var tower := occupied.get(hover_cell) as Tower
+		var radius := preview_range if can_build else 0.0
+		var col := Color(0.3, 1.0, 0.5, 0.22) if can_build else Color(1.0, 0.3, 0.3, 0.18)
+		if is_instance_valid(tower):
 			col = Color(1, 1, 1, 0.10)
+			# Balance change: Support towers buff adjacent tiles and have no attack circle.
+			if float(tower.stats.get("fire_rate", 0.0)) > 0.0:
+				radius = float(tower.stats["range"])
 		draw_rect(rect, col)
-		if ok and preview_range > 0.0:
+		if radius > 0.0:
 			draw_arc(
-				rect.get_center(), preview_range, 0.0, TAU, 64, Color(1, 1, 1, 0.28), 1.5, true
+				rect.get_center(), radius, 0.0, TAU, 64, Color(1, 1, 1, 0.28), 1.5, true
 			)

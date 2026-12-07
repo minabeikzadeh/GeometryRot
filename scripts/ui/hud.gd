@@ -3,13 +3,15 @@ extends CanvasLayer
 
 const TutorialScript := preload("res://scripts/ui/tutorial.gd")
 
-const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
+const SPEEDS: Array[float] = [1.0, 2.0, 3.0, 5.0]
 
 @export var game_manager: GameManager
 
 var speed_button: Button
 var _toast_tween: Tween
 var _speed_index := 0
+# Balance change: Keep track build button so its count can be updated live
+var _build_buttons: Dictionary = {}
 
 @onready var edges_label: Label = $Root/TopBar/EdgesLabel
 @onready var core_label: Label = $Root/TopBar/CoreLabel
@@ -32,21 +34,24 @@ func _ready() -> void:
 	GameEvents.merge_completed.connect(
 		func(t): show_toast("Merged into %s!" % t.stats["name"], Color("#7dff9a"))
 	)
-	GameEvents.tower_selected.connect(
-		func(_t): show_toast("Now click an adjacent shape to merge", Color("#cfd8ff"))
-	)
+	GameEvents.tower_selected.connect(_show_merge_options)
 
 	add_child(TutorialScript.new())
 
 	var group := ButtonGroup.new()
 	for id in ["triangle", "square", "circle", "pentagon"]:
 		var b := Button.new()
-		b.text = "%s (%d)" % [GameData.shapes[id]["name"], GameData.shapes[id]["cost"]]
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = (id == game_manager.selected_shape_id)
 		b.pressed.connect(func(): game_manager.selected_shape_id = id)
 		shape_buttons.add_child(b)
+		_build_buttons[id] = b
+	# Balance change: Update counts after placement, infection, or successful merge
+	GameEvents.tower_placed.connect(func(_tower, _cell): _refresh_build_buttons())
+	GameEvents.tower_removed.connect(func(_tower, _cell): _refresh_build_buttons())
+	GameEvents.merge_completed.connect(func(_tower): _refresh_build_buttons())
+	_refresh_build_buttons()
 	$Root/StartWaveButton.pressed.connect(
 		func():
 			game_manager.start_first_wave()
@@ -55,8 +60,37 @@ func _ready() -> void:
 	_build_speed_button()
 
 
-## Fast forward: cycles 1x -> 2x -> 3x -> 1x. Scales Engine.time_scale, so every timer,
-## tween and movement speeds up together. Towers hit instantly, so nothing tunnels at 3x.
+# Balance change: Shows the count of capped towers
+func _refresh_build_buttons() -> void:
+	for id in _build_buttons:
+		var button: Button = _build_buttons[id]
+		var stats: Dictionary = GameData.shapes[id]
+		button.text = "%s (%d)" % [stats["name"], stats["cost"]]
+		var limit := int(stats.get("build_limit", 0))
+		if limit > 0:
+			button.text += "  %d/%d" % [game_manager.count_towers(id), limit]
+
+
+# Balance change: Look up each adjacent recipe and use the same fee the merge fees
+func _show_merge_options(node: Node2D) -> void:
+	var tower := node as Tower
+	var options := PackedStringArray()
+	for neighbor: Tower in game_manager.grid.get_adjacent_towers(tower.cell):
+		var result_id := GameData.find_merge_result(tower.shape_id, neighbor.shape_id)
+		if result_id.is_empty():
+			continue
+		var option := "%s (%d Edges)" % [
+			GameData.shapes[result_id]["name"], MergeManager.merge_fee(tower, neighbor)
+		]
+		if not options.has(option):
+			options.append(option)
+	var message := "No adjacent shape can merge"
+	if not options.is_empty():
+		message = "Merge into %s" % " or ".join(options)
+	show_toast(message, Color("#cfd8ff"))
+
+
+## Fast forward cycles through SPEEDS. Timers, tweens, and movement speed up together.
 func _build_speed_button() -> void:
 	speed_button = Button.new()
 	speed_button.name = "SpeedButton"

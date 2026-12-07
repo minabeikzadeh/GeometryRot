@@ -66,29 +66,29 @@ func _build_slides() -> Array:
 		},
 		{
 			"title": "The four shapes",
-			"body": "These are the shapes you can buy.",
+			"body": "Build up to four of each basic shape at a time. Merging frees those slots.",
 			"icons":
 			[
-				_shape_icon("triangle", "Sniper\nlong range, fragile"),
+				_shape_icon("triangle", "Shotgun\nshort range, heavy hits"),
 				_shape_icon("square", "Wall\nlots of health"),
 				_shape_icon("circle", "Splash\nhits groups"),
-				_shape_icon("pentagon", "Support\n+25% damage to neighbors"),
+				_shape_icon("pentagon", "Support\n+20% damage and fire rate"),
 			],
 		},
 		{
 			"title": "Merging",
 			"body":
 			(
-				"Click one shape, then click a shape right next to it to merge them. Two "
-				+ "matching shapes become a stronger one for free. A Triangle and a Circle "
-				+ "make a Spike Ball."
+				"Click a shape to see nearby merge options and their prices. Click a matching "
+				+ "neighbor to merge. The fee is 25% of the two shapes' purchase prices."
+				+ "A Triangle and a Circle can also merge into a Spike Ball."
 			),
 			"icons":
 			[
 				_shape_icon("diamond", "Triangle + Triangle\npierces a whole line"),
 				_shape_icon("rectangle", "Square + Square\nhuge wall"),
 				_shape_icon("oval", "Circle + Circle\nbig splash that slows"),
-				_shape_icon("hexagon", "Pentagon + Pentagon\n+40% damage, heals neighbors"),
+				_shape_icon("hexagon", "Pentagon + Pentagon\n+30% damage and fire rate\nHeals neighbors"),
 				_shape_icon("spike_ball", "Triangle + Circle\nSpike Ball (unfinished)"),
 			],
 		},
@@ -120,7 +120,7 @@ func _build_slides() -> Array:
 			"body":
 			(
 				"Press Start Wave when you are ready. Use the Speed button at the top to "
-				+ "fast forward.\n\nYou start with 150 Edges. A Triangle next to the track "
+				+ "fast forward.\n\nYou start with 200 Edges. A Triangle next to the track "
 				+ "is a good first tower.\n\nGood luck, the Rot is coming."
 			),
 			"icons": [],

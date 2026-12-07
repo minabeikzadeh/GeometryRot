@@ -51,8 +51,23 @@ func _handle_click(world_pos: Vector2) -> void:
 		GameEvents.placement_failed.emit("Can't build on the path")
 
 
+#balance change: count towers on the grid so merging or infection frees a slot
+func count_towers(shape_id: String) -> int:
+	var count := 0
+	for tower: Tower in grid.occupied.values():
+		if is_instance_valid(tower) and tower.shape_id == shape_id:
+			count += 1
+	return count
+
+
 func place_tower(shape_id: String, cell: Vector2i) -> Tower:
-	var cost: int = int(GameData.shapes[shape_id]["cost"])
+	# Balance change: Check the shape's cap before allowing another shape to be created, 0 means uncapped
+	var stats: Dictionary = GameData.shapes[shape_id]
+	var limit := int(stats.get("build_limit", 0))
+	if limit > 0 and count_towers(shape_id) >= limit:
+		GameEvents.placement_failed.emit("%s limit reached (%d)" % [stats["name"], limit])
+		return null
+	var cost := int(stats["cost"])
 	if not economy.spend(cost):
 		GameEvents.placement_failed.emit("Not enough Edges (need %d)" % cost)
 		return null

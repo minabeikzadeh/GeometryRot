@@ -2,6 +2,9 @@ class_name InfectionSystem
 extends Node
 
 const DECAY_PER_SEC := 0.5
+# Balance change: Each extra zombie on a tower adds 15% infection rate, capped at 45%
+const EXTRA_EATER_RATE_BONUS := 0.15
+const MAX_EATER_RATE_BONUS := 0.45
 const INFECTED_TINT := Color("#7dff3a")
 const ZOMBIE_FOR_SHAPE := {
 	"triangle": "jagged_triangle",
@@ -58,9 +61,9 @@ func _assign_targets(zombies: Array) -> void:
 				best = tower
 		z.eat_target = best
 
-
 func _infection_rate(tower: Tower, zombies: Array) -> float:
 	var best := 0.0
+	var eater_count := 0
 	for z in zombies:
 		if z.health <= 0.0:
 			continue
@@ -68,7 +71,12 @@ func _infection_rate(tower: Tower, zombies: Array) -> float:
 			continue
 		var rate := 1.0 / maxf(0.1, float(z.stats["infect_time"]))
 		best = maxf(best, rate)
-	return best / maxf(1.0, tower.buff_multiplier)
+		eater_count += 1
+	var crowd_bonus := minf(MAX_EATER_RATE_BONUS, maxi(0, eater_count - 1) * EXTRA_EATER_RATE_BONUS)
+	# Balance change: Multiply time by the shape's resistance and adjacent support buff to get real tower infection rate
+	# Shapes without a multiplier use zombie's base infection time
+	var tower_time_multiplier := float(tower.stats.get("infection_time_multiplier", 1.0))
+	return best * (1.0 + crowd_bonus) / (tower_time_multiplier * maxf(1.0, tower.buff_multiplier))
 
 
 func _infect(tower: Tower) -> void:
