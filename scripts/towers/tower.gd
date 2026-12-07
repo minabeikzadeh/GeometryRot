@@ -90,6 +90,26 @@ func _repair_neighbors(delta: float) -> void:
 		n.heal(float(stats["repair_per_sec"]) * delta)
 
 
+## Re-reads neighbors every frame so place, merge, sale, and infection never leave a
+## stale buff. The strongest neighbor wins; buffs do not stack.
+func _update_buff() -> void:
+	var best := 1.0
+	if _grid:
+		for n in _grid.get_adjacent_towers(cell):
+			if n.stats["special"] in SUPPORT_SPECIALS:
+				best = maxf(best, float(n.stats["buff_mult"]))
+	if not is_equal_approx(best, buff_multiplier):
+		buff_multiplier = best
+		queue_redraw()
+
+
+func _repair_neighbors(delta: float) -> void:
+	if _grid == null:
+		return
+	for n in _grid.get_adjacent_towers(cell):
+		n.heal(float(stats["repair_per_sec"]) * delta)
+
+
 func _find_target() -> Shape:
 	var best: Shape = null
 	var best_dist: float = float(stats["range"])
