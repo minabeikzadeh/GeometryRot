@@ -123,7 +123,6 @@ For each member's source files, commits, and PRs, see the claim sections below a
 - **Evidence:** [scripts/towers/tower.gd](scripts/towers/tower.gd) (lines 6, 138, 146–159), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd) (lines 10, 144–147), commits [fda37d7](https://github.com/minabeikzadeh/GeometryRot/commit/fda37d7), [5872fc6](https://github.com/minabeikzadeh/GeometryRot/commit/5872fc6), [2c155d3](https://github.com/minabeikzadeh/GeometryRot/commit/2c155d3), [6254652](https://github.com/minabeikzadeh/GeometryRot/commit/6254652).
 - **How it supports the level:** Each hidden combat rule is paired with an immediate, geometrically accurate, color-coded visual cue built into the procedural rendering style. The cues distinguish active states from exceptions (e.g., slowed zombies vs. immune Jagged Triangles, buffed vs. unbuffed neighbors) without cluttering the HUD.
 
-### [Teammate name] (aryac2004)
 
 ### Arya Chaudhari (aryac2004)
 
