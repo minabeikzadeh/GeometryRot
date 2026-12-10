@@ -36,6 +36,8 @@ Level            game_manager.gd  (state, placement, merge click flow)
 
 **Feedback:** `placement_failed`, `merge_failed`, and `merge_completed` show as short messages in the HUD (`hud.gd: show_toast`). Selected towers get a white ring; the hovered cell shows green (can build), red (blocked), or faint white (tower, click to merge).
 
+**Zombie specials:** Melting Circles drop `SlimePuddle` nodes (`scripts/zombies/slime_puddle.gd`, group `slime`); a tower multiplies its fire rate by `SlimePuddle.fire_rate_multiplier_at()` when it reloads. A dying Hexagon Host emits `zombie_split` (before `zombie_killed`), and the Spawner spawns its children at the spot on the path where it died. Details: `docs/specs/zombie_specials.md`.
+
 **Wave:** `Spawner.start_next_wave` → spawns zombies on a timer → zombies killed (`zombie_killed` → Edges) or reach the Core (`zombie_reached_core` → Core health) → `wave_cleared` → next wave, or `level_won` after the last.
 
 ## Grid
@@ -53,6 +55,6 @@ Level            game_manager.gd  (state, placement, merge click flow)
 
 ## Known gaps in the skeleton
 
-- Tower specials (splash, pierce, buffs, rolling) and zombie specials (slime, split) are TODOs.
+- Tower specials (splash, pierce, buffs, rolling) are TODOs.
 - Infection system is an empty skeleton.
 - Do not hand-edit the path in the Godot editor. Edit `WAYPOINTS` in `tools/make_path.py` and run it; it updates the Path2D curve and `Grid.path_cells` together.

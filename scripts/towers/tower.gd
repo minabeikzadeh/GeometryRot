@@ -66,7 +66,8 @@ func _process(delta: float) -> void:
 	var target := _find_target()
 	if target:
 		_attack(target)
-		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier)
+		var slime := SlimePuddle.fire_rate_multiplier_at(global_position, get_tree())
+		fire_cooldown = 1.0 / (float(stats["fire_rate"]) * buff_multiplier * slime)
 
 
 ## Re-reads neighbors every frame so place, merge, sale, and infection never leave a
