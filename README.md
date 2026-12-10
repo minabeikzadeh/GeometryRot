@@ -44,7 +44,7 @@ You defend the Core in the middle of the screen against 12 waves of infected sha
 |---|---|---|
 | Mina Beikzadeh | minabeikzadeh | Base game architecture, grid and placement, merge flow, wave flow, infection system, tutorial and main menu, repo setup (PR template, style guide, branch rules, task docs) |
 | Quintin Tucker | qttucker | Gameplay Systems Programmer (tower specials): splash, Oval slow and zombie slow/immunity handling, Diamond pierce beam, Pentagon/Hexagon neighbor buffs and repair, visual feedback for tower effects |
-| [name] | aryac2004 | Zombie specials (slime trail, split on death), tests, PR reviews, Circle splash balance |
+| Arya Chaudhari | aryac2004 | Zombie specials (slime trail, split on death), tests, PR reviews, Circle splash balance |
 | [name] | willTran64 | Balance: economy, build caps, merge fees, infection tuning, HUD updates |
 
 For each member's source files, commits, and PRs, see the claim sections below and the pull request list at https://github.com/minabeikzadeh/GeometryRot/pulls.
