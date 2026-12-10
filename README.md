@@ -125,7 +125,56 @@ For each member's source files, commits, and PRs, see the claim sections below a
 
 ### [Teammate name] (aryac2004)
 
-[Add your competency claims here.]
+### Arya Chaudhari (aryac2004)
+
+**Role:** Game Logic , sub role was Gameplay Testing
+
+**AI disclosure.** I used Claude (AI) throughout this project the splash measurement tool, and helped draft these claims. It also playtested and observed the Circle splash problem, ran the measurements and resolved merge conflicts.
+lin
+#### Claim 1: Versioning and Team Development (Developed)
+
+- **Problem:** Landing a feature that touched files owned by three teammates (`zombie.gd`, `wave_spawner.gd`, `tower.gd`, `hud.gd`) while main kept moving underneath it, without breaking the project for everyone else.
+- **My contribution and decisions:**
+  - Built zombie specials on my own branch (`Arya`) and opened [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5), keeping it to the feature files only. Godot 4.7 re-saved `project.godot`, `main_menu.tscn`, and `shapes.json` with no real content changes; I discarded those instead of committing them.
+  - When Quintin's tower specials landed on main first, I merged main into my branch and resolved the `zombie.gd` conflict so both sets of changes were kept (commit [0f73cf2](https://github.com/minabeikzadeh/GeometryRot/commit/0f73cf2)).
+  - I merged PR #5 before it was reviewed, and the merge silently left two copies of `_update_buff()` and `_repair_neighbors()` in `tower.gd`. Godot could no longer parse `Tower`, so main stopped running. I traced the parse error to the merge, removed only the duplicates in a separate [PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10) (commit [971cc52](https://github.com/minabeikzadeh/GeometryRot/commit/971cc52)), and waited for Mina's approval before merging.
+  - Kept the Circle balance change in its own [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11) on a fresh branch from main, after getting the owner's approval.
+- **Evidence:** [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5), [PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10), [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11), commits [0f73cf2](https://github.com/minabeikzadeh/GeometryRot/commit/0f73cf2) (merging main and resolving the conflict) and [971cc52](https://github.com/minabeikzadeh/GeometryRot/commit/971cc52) (the duplicate-function fix).
+- **How it supports the level:** It shows the team's git process applied under real problems: a conflict with a teammate's work, and a "clean" merge that still broke main. I diagnosed it, fixed it in an isolated reviewed PR, and changed my process: I now open the project in Godot after every update from main, before pushing.
+
+#### Claim 2: Code Standards and Review (Developed)
+
+- **Problem:** Integration branches were combining several people's work, and conflicts could merge "cleanly" while still breaking behavior.
+- **My contribution and decisions:**
+  - Reviewed Mina's [PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8): its `spawn_zombie(zombie_id, hp_mult)` clashed with main's `spawn_zombie(zombie_id, progress)`, so resolving the conflict by keeping #8's version would pass split children's path position in pixels as their health multiplier (thousands of times normal health). I suggested a single signature with both parameters, which is what main uses now.
+  - Reviewed Will's [PR #9](https://github.com/minabeikzadeh/GeometryRot/pull/9) and requested changes: merge conflicts with main, the Circle splash ring deleted from `tower.gd` (which I traced to his merge of my older `Arya` branch at `3f86430`, from before I combined my work with Quintin's), gdlint failures, a hardcoded merge fee that the style guide says belongs in `data/*.json`, and a difficulty question backed by a headless test.
+  - Checked my own code against `docs/STYLE_GUIDE.md`: gdlint caught a constant declared after `@export` in `hud.gd`, which I fixed; the split goes through a new `GameEvents.zombie_split` signal ([scripts/core/game_events.gd](scripts/core/game_events.gd#L31)) documented in `docs/ARCHITECTURE.md`; all slime and split numbers live in `data/zombies.json`; and I left other members' pre-existing gdformat failures out of my PRs.
+- **Evidence:** [PR #8 review](https://github.com/minabeikzadeh/GeometryRot/pull/8)[https://github.com/minabeikzadeh/GeometryRot/pull/8#discussion_r4820399616], [PR #9 review](https://github.com/minabeikzadeh/GeometryRot/pull/9)[https://github.com/minabeikzadeh/GeometryRot/pull/9#issuecomment-7470459749], [PR #10 description](https://github.com/minabeikzadeh/GeometryRot/pull/10), Mina's Claim 1 above (notes that my #8 review caught the `spawn_zombie` bug before it merged).
+- **How it supports the level:** Both reviews name the file, the exact problem, its consequence, and a fix, not just "LGTM". One caught a real bug before merge, confirmed by its author. The other traced a lost feature back through the merge history, including to my own branch.
+
+#### Claim 3: Interaction Loops (Developed)
+
+- **Problem:** The base loop (place towers, watch the wave, adjust) had no enemies that pushed back on where or when you build, so placement decisions never changed between waves.
+- **My contribution and decisions:**
+  - **Slime trail:** Melting Circles drop puddles that slow any tower within 56 px to 60% fire rate for 4 s ([scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L116)). The radius only reaches the row of cells next to the path, which makes that row high reward (most shots) but high risk. Within a wave the player sees towers slow down; across waves they learn to build one row back or kill circles early.
+  - **Split on death:** A dying Hexagon Host releases 2 Jagged Triangles where it died ([scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L166-L171), [scripts/systems/wave_spawner.gd](scripts/systems/wave_spawner.gd#L61-L67)), so a kill near the exit can still leak. The player learns to deal damage early on the path.
+  - **Diagnosed a loop-breaking case:** if slows stacked (0.6 × 0.6 × …), a wave of 8 circles could freeze a tower completely, leaving nothing to respond to. Puddles don't stack; a tower takes only the strongest single slow ([scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd#L22-L28)).
+  - **Wave-clear order:** split children spawn before the host's kill is counted, so a wave can't end while its children are still alive. The bug this prevents is covered by the test "wave does not clear until the children die".
+  - Added fast forward (1x/2x/3x, F key, [scripts/ui/hud.gd](scripts/ui/hud.gd#L53-L84)) to shorten the waiting part of the loop.
+- **Evidence:** [scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd) (lines 116, 166–171), [scripts/systems/wave_spawner.gd](scripts/systems/wave_spawner.gd) (lines 61–67), [docs/specs/zombie_specials.md](docs/specs/zombie_specials.md), [tests/test_zombie_specials.gd](tests/test_zombie_specials.gd) (20 headless checks), [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5).
+- **How it supports the level:** Each special adds a rule the player learns through Cook's loop (action → system response → feedback → updated mental model) at two time scales: within a wave and across waves. The design decisions (radius tied to grid rows, no stacking, spawn order) were made to keep the loop readable and answerable. One limitation remains: a slowed tower has no visual cue of its own, so the player infers it from the puddle ring and slower firing.
+
+#### Claim 4: Evaluation and Iteration (Developed)
+
+- **Problem:** While playtesting, Circle towers almost never hit more than one zombie, except on Hexagon splits. Circle played like a weaker, more expensive Triangle, and its splash special made no visible difference.
+- **My contribution and decisions:**
+  - Diagnosed the cause from the data: Circle's `splash_radius` was 60 px, but waves spawn zombies about 84–116 px apart, so a second zombie was rarely in range.
+  - Measured it instead of relying on feel, using a test scene that places 8 Circles, plays waves 1–5, and counts zombies damaged per shot ([tools/measure_splash.tscn](tools/measure_splash.tscn)). At 60 px, **11%** of shots hit 2+ zombies (1.14 per shot, 552 shots).
+  - Got Quintin's approval as tower specials owner, then raised Circle's `splash_radius` to 120 in `data/shapes.json` in its own [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11#pullrequestreview-6272379274).
+  - Re-measured on the same waves: **59%** (1.96 per shot, 392 shots). Playing it by hand, splash went from only catching Hexagon split children to hitting groups on almost every shot, and the wider splash ring made the area of effect easy to see.
+- **Evidence:** [docs/playtests/circle_splash.md](docs/playtests/circle_splash.md) (observation, cause, change, results), [tools/measure_splash.gd](tools/measure_splash.gd), [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11).
+- **How it supports the level:** It follows the full cycle: observe a real interaction problem in play, identify its cause, revise the game with the owner's agreement, and verify the result with the same measurement before and after. One problem remains: zombies have no health bar or hit flash, so players still can't easily see splash damage land. I've raised it as a follow-up.
+
 
 ### [Teammate name] (willTran64)
 
