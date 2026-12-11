@@ -38,16 +38,22 @@ The Rot fights back. Zombies that reach a shape beside the track stop and eat it
 
 ## Screenshots
 
-![Shapes being eaten](images/screenshot_infection.png)
-*The Rot stops to eat shapes built too close to the track. An eaten shape comes back as a zombie of its own kind. A Circle, for example, becomes a Melting Circle.*
-
-![Merging two shapes into a stronger form](images/screenshot_merge.png)
-*Two matching shapes side by side merge into a stronger form. Here, two Triangles become a piercing Diamond.*
-
-![Melting Circles leaving slime on the track](images/screenshot_slime.png)
-*Melting Circles leave slime behind them that slows any tower next to the track.*
-
-![A late wave with a full defense add link I can't reach this far](images/screenshot_late_wave.png)
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="images/screenshot_infection.png" alt="Zombies eating a shape beside the track"><br>
+      <sub><b>The Rot bites back.</b> Shapes too close to the track get eaten and rise as zombies.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="images/screenshot_merge.png" alt="Two shapes merging into a stronger form"><br>
+      <sub><b>Merge to evolve.</b> Two matching shapes fuse into a stronger form.</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="images/screenshot_slime.png" alt="Melting Circles leaving slime on the track"><br>
+      <sub><b>Mind the slime.</b> Melting Circles leave puddles that slow your towers.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Team
 
