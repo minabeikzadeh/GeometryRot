@@ -38,10 +38,9 @@ The Rot fights back. Zombies that reach a shape beside the track stop and eat it
 
 ## Screenshots
 
-![Placing shapes beside the track](images/screenshot_placing.png)
+![Shapes being eaten](images/screenshot_infection.png)
 ![Merging two shapes into a stronger form](images/screenshot_merge.png)
 ![Melting Circles leaving slime on the track](images/screenshot_slime.png)
-![A Hexagon Host splitting into Jagged Triangles](images/screenshot_split.png)
 ![A late wave with a full defense](images/screenshot_late_wave.png)
 
 ## Team
