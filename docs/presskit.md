@@ -51,7 +51,7 @@ The Rot fights back. Zombies that reach a shape beside the track stop and eat it
 | Mina Beikzadeh | Base game architecture, grid and placement, merging, waves, infection system, tutorial and main menu, repository setup |
 | Quintin Tucker | Gameplay systems: tower specials (splash, slow, pierce, support buffs and repair), visual feedback |
 | Arya Chaudhari | Game logic: zombie specials (slime trail, split on death), fast forward, tests, playtesting and balance |
-| [Will's full name] (willTran64) | Gameplay design and balance: economy, build limits, merge costs, infection tuning, HUD |
+| Will Tran | Gameplay design and balance: economy, build limits, merge costs, infection tuning, HUD |
 
 ## Contact
 
