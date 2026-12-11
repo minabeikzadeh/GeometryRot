@@ -1,7 +1,14 @@
 [
-	{"groups": [{"zombie": "cracked_square", "count": 5, "interval": 1.6}]},
-	{"groups": [{"zombie": "cracked_square", "count": 5, "interval": 1.4}, {"zombie": "jagged_triangle", "count": 4, "interval": 0.9}]},
-	{"groups": [{"zombie": "melting_circle", "count": 8, "interval": 1.0}]},
-	{"groups": [{"zombie": "hexagon_host", "count": 3, "interval": 2.0}, {"zombie": "jagged_triangle", "count": 6, "interval": 0.7}]},
-	{"groups": [{"zombie": "cracked_square", "count": 6, "interval": 1.2}, {"zombie": "melting_circle", "count": 8, "interval": 0.8}, {"zombie": "hexagon_host", "count": 4, "interval": 1.8}]}
+	{"hp_mult": 1.0, "groups": [{"zombie": "cracked_square", "count": 5, "interval": 1.6}]},
+	{"hp_mult": 1.0, "groups": [{"zombie": "cracked_square", "count": 6, "interval": 1.4}, {"zombie": "jagged_triangle", "count": 4, "interval": 0.9}]},
+	{"hp_mult": 1.0, "groups": [{"zombie": "melting_circle", "count": 10, "interval": 0.9}]},
+	{"hp_mult": 1.1, "groups": [{"zombie": "hexagon_host", "count": 4, "interval": 1.8}, {"zombie": "jagged_triangle", "count": 8, "interval": 0.6}]},
+	{"hp_mult": 1.2, "groups": [{"zombie": "cracked_square", "count": 8, "interval": 1.1}, {"zombie": "melting_circle", "count": 10, "interval": 0.7}, {"zombie": "hexagon_host", "count": 4, "interval": 1.6}]},
+	{"hp_mult": 1.3, "groups": [{"zombie": "jagged_triangle", "count": 16, "interval": 0.4}, {"zombie": "cracked_square", "count": 6, "interval": 1.0}]},
+	{"hp_mult": 1.4, "groups": [{"zombie": "hexagon_host", "count": 8, "interval": 1.2}, {"zombie": "melting_circle", "count": 12, "interval": 0.6}]},
+	{"hp_mult": 1.5, "groups": [{"zombie": "cracked_square", "count": 12, "interval": 0.8}, {"zombie": "jagged_triangle", "count": 14, "interval": 0.4}]},
+	{"hp_mult": 1.7, "groups": [{"zombie": "hexagon_host", "count": 10, "interval": 1.0}, {"zombie": "melting_circle", "count": 14, "interval": 0.5}, {"zombie": "jagged_triangle", "count": 10, "interval": 0.4}]},
+	{"hp_mult": 1.9, "groups": [{"zombie": "cracked_square", "count": 16, "interval": 0.7}, {"zombie": "hexagon_host", "count": 8, "interval": 1.0}, {"zombie": "melting_circle", "count": 16, "interval": 0.45}]},
+	{"hp_mult": 2.1, "groups": [{"zombie": "jagged_triangle", "count": 24, "interval": 0.3}, {"zombie": "hexagon_host", "count": 12, "interval": 0.8}, {"zombie": "cracked_square", "count": 12, "interval": 0.7}]},
+	{"hp_mult": 2.5, "groups": [{"zombie": "cracked_square", "count": 20, "interval": 0.6}, {"zombie": "hexagon_host", "count": 14, "interval": 0.7}, {"zombie": "melting_circle", "count": 20, "interval": 0.4}, {"zombie": "jagged_triangle", "count": 20, "interval": 0.3}]}
 ]
