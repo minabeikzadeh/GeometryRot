@@ -4,9 +4,9 @@ extends Node
 ## Recipes live in data/merges.json
 
 @export var grid: GridManager
-# Balance change: Use the level's Edges balance to charge merge fees
-@export var economy: EconomyManager
 @export var tower_scene: PackedScene
+
+@onready var economy: EconomyManager = (get_parent() as GameManager).economy
 
 
 func _ready() -> void:
@@ -21,9 +21,9 @@ func can_merge(a: Tower, b: Tower) -> bool:
 	return GameData.find_merge_result(a.shape_id, b.shape_id) != ""
 
 
-# Balance change: Charge 25% of both purchase prices combined
 static func merge_fee(a: Tower, b: Tower) -> int:
-	return ceili((int(a.stats["cost"]) + int(b.stats["cost"])) * 0.25)
+	var fee_fraction := float(GameData.balance["economy"]["merge_fee_fraction"])
+	return ceili((int(a.stats["cost"]) + int(b.stats["cost"])) * fee_fraction)
 
 
 func _are_adjacent(a: Tower, b: Tower) -> bool:

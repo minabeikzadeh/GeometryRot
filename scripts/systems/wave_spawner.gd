@@ -37,9 +37,10 @@ func _run_wave(wave: Dictionary) -> void:
 	if alive_in_wave <= 0:
 		GameEvents.wave_cleared.emit(current_wave)
 
-
-## Spawn at a distance along the path, with optional wave health scaling.
 func spawn_zombie(zombie_id: String, progress: float = 0.0, hp_mult: float = 1.0) -> Zombie:
+## Spawns a zombie on the path. `progress` is the distance along the path in pixels
+## (0 = the entrance); split children use it to appear where their parent died.
+
 	var follow := PathFollow2D.new()
 	follow.loop = false
 	follow.rotates = false

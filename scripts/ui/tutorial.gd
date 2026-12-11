@@ -41,6 +41,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _build_slides() -> Array:
+	var economy: Dictionary = GameData.balance["economy"]
+	var merge_percent := roundi(float(economy["merge_fee_fraction"]) * 100.0)
+	var sell_percent := roundi(float(economy["sell_refund_fraction"]) * 100.0)
+	var wave_count := GameData.waves.size()
+	var bonus_hint := ""
+	if GameEvents.has_signal("wave_bonus"):
+		bonus_hint = " You also earn a bonus when you clear a wave."
 	return [
 		{
 			"title": "Welcome to Geometry Rot",
@@ -48,8 +55,8 @@ func _build_slides() -> Array:
 			(
 				"The zombies are infected shapes, and they are marching to the Core in the "
 				+ "middle of the screen. The Core has 20 health and every zombie that reaches "
-				+ "it takes some. Survive all 12 waves to win.\n\nBuild shapes beside the "
-				+ "track to stop them."
+				+ ("it takes some. Survive all %d waves to win.\n\n" % wave_count)
+				+ "Build shapes beside the track to stop them."
 			),
 			"icons": [_zombie_icon("jagged_triangle"), _zombie_icon("cracked_square")],
 		},
@@ -59,17 +66,22 @@ func _build_slides() -> Array:
 			(
 				"Pick a shape in the bar at the bottom, then click an empty grid cell to place "
 				+ "it. You cannot build on the track or the Core.\n\nShapes cost Edges. You earn "
-				+ "Edges for every zombie you kill, plus a bonus each time a wave is cleared. "
-				+ "Right click cancels."
+				+ "Edges for every zombie you kill."
+				+ bonus_hint
+				+ " Right click cancels."
 			),
 			"icons": [],
 		},
 		{
 			"title": "The four shapes",
-			"body": "Build up to four of each basic shape at a time. Merging frees those slots.",
+			"body":
+			(
+				"Build up to four of each basic shape at a time. Merging frees slots. "
+				+ ("Select a basic tower and click Sell for a %d%% refund." % sell_percent)
+			),
 			"icons":
 			[
-				_shape_icon("triangle", "Shotgun\nshort range, heavy hits"),
+				_shape_icon("triangle", "Sniper\nfocused range, heavy hits"),
 				_shape_icon("square", "Wall\nlots of health"),
 				_shape_icon("circle", "Splash\nhits groups"),
 				_shape_icon("pentagon", "Support\n+20% damage and fire rate"),
@@ -80,7 +92,7 @@ func _build_slides() -> Array:
 			"body":
 			(
 				"Click a shape to see nearby merge options and their prices. Click a matching "
-				+ "neighbor to merge. The fee is 25% of the two shapes' purchase prices."
+				+ ("neighbor to merge. The fee is %d%% of the two shapes' prices. " % merge_percent)
 				+ "A Triangle and a Circle can also merge into a Spike Ball."
 			),
 			"icons":
@@ -88,7 +100,9 @@ func _build_slides() -> Array:
 				_shape_icon("diamond", "Triangle + Triangle\npierces a whole line"),
 				_shape_icon("rectangle", "Square + Square\nhuge wall"),
 				_shape_icon("oval", "Circle + Circle\nbig splash that slows"),
-				_shape_icon("hexagon", "Pentagon + Pentagon\n+30% damage and fire rate\nHeals neighbors"),
+				_shape_icon(
+					"hexagon", "Pentagon + Pentagon\n+30% damage and fire rate\nHeals neighbors"
+				),
 				_shape_icon("spike_ball", "Triangle + Circle\nSpike Ball (unfinished)"),
 			],
 		},
@@ -104,24 +118,12 @@ func _build_slides() -> Array:
 			],
 		},
 		{
-			"title": "Infection",
-			"body":
-			(
-				"Zombies that reach a shape beside the track stop and eat it. A shape that "
-				+ "is eaten long enough turns green and becomes a zombie.\n\nBuild long range "
-				+ "shapes back from the track, kill zombies before they reach your towers, and "
-				+ "put a Pentagon or Hexagon next to important shapes: buffed shapes are "
-				+ "infected slower."
-			),
-			"icons": [],
-		},
-		{
 			"title": "Ready?",
 			"body":
 			(
-				"Press Start Wave when you are ready. Use the Speed button at the top to "
-				+ "fast forward.\n\nYou start with 200 Edges. A Triangle next to the track "
-				+ "is a good first tower.\n\nGood luck, the Rot is coming."
+				"Press Start Wave when you are ready. Use the Speed button beside it to "
+				+ ("fast forward.\n\nYou start with %d Edges. " % int(economy["starting_edges"]))
+				+ "Place towers to cover bends while keeping them out of infection range."
 			),
 			"icons": [],
 		},

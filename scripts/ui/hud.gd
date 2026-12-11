@@ -2,15 +2,14 @@ extends CanvasLayer
 ## Edges, Core health, wave counter, shape picker, and short messages. OWNER: Member 3.
 
 const TutorialScript := preload("res://scripts/ui/tutorial.gd")
-
 const SPEEDS: Array[float] = [1.0, 2.0, 3.0, 5.0]
 
 @export var game_manager: GameManager
 
 var speed_button: Button
+var _sell_button: Button
 var _toast_tween: Tween
 var _speed_index := 0
-# Balance change: Keep track build button so its count can be updated live
 var _build_buttons: Dictionary = {}
 
 @onready var edges_label: Label = $Root/TopBar/EdgesLabel
@@ -47,7 +46,6 @@ func _ready() -> void:
 		b.pressed.connect(func(): game_manager.selected_shape_id = id)
 		shape_buttons.add_child(b)
 		_build_buttons[id] = b
-	# Balance change: Update counts after placement, infection, or successful merge
 	GameEvents.tower_placed.connect(func(_tower, _cell): _refresh_build_buttons())
 	GameEvents.tower_removed.connect(func(_tower, _cell): _refresh_build_buttons())
 	GameEvents.merge_completed.connect(func(_tower): _refresh_build_buttons())
@@ -58,9 +56,23 @@ func _ready() -> void:
 			$Root/StartWaveButton.hide()
 	)
 	_build_speed_button()
+	_sell_button = Button.new()
+	_sell_button.name = "SellButton"
+	_sell_button.focus_mode = Control.FOCUS_NONE
+	_sell_button.hide()
+	_sell_button.pressed.connect(game_manager.sell_selected_tower)
+	$Root/TopBar.add_child(_sell_button)
 
 
-# Balance change: Shows the count of capped towers
+func _process(_delta: float) -> void:
+	var refund := game_manager.selected_tower_refund()
+	_sell_button.visible = refund > 0
+	if refund > 0:
+		var label := "Sell for %d Edges" % refund
+		if _sell_button.text != label:
+			_sell_button.text = label
+
+
 func _refresh_build_buttons() -> void:
 	for id in _build_buttons:
 		var button: Button = _build_buttons[id]
@@ -71,7 +83,6 @@ func _refresh_build_buttons() -> void:
 			button.text += "  %d/%d" % [game_manager.count_towers(id), limit]
 
 
-# Balance change: Look up each adjacent recipe and use the same fee the merge fees
 func _show_merge_options(node: Node2D) -> void:
 	var tower := node as Tower
 	var options := PackedStringArray()
@@ -79,9 +90,10 @@ func _show_merge_options(node: Node2D) -> void:
 		var result_id := GameData.find_merge_result(tower.shape_id, neighbor.shape_id)
 		if result_id.is_empty():
 			continue
-		var option := "%s (%d Edges)" % [
-			GameData.shapes[result_id]["name"], MergeManager.merge_fee(tower, neighbor)
-		]
+		var option := (
+			"%s (%d Edges)"
+			% [GameData.shapes[result_id]["name"], MergeManager.merge_fee(tower, neighbor)]
+		)
 		if not options.has(option):
 			options.append(option)
 	var message := "No adjacent shape can merge"
@@ -96,7 +108,13 @@ func _build_speed_button() -> void:
 	speed_button.name = "SpeedButton"
 	speed_button.focus_mode = Control.FOCUS_NONE  # so Space/Enter don't re-trigger it
 	speed_button.tooltip_text = "Game speed (F)"
-	$Root/TopBar.add_child(speed_button)
+	$Root.add_child(speed_button)
+	speed_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	speed_button.offset_left = -290.0
+	speed_button.offset_top = -56.0
+	speed_button.offset_right = -196.0
+	speed_button.offset_bottom = -16.0
+	speed_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	speed_button.pressed.connect(cycle_speed)
 	_apply_speed()
 
@@ -115,7 +133,7 @@ func cycle_speed() -> void:
 
 func _apply_speed() -> void:
 	Engine.time_scale = SPEEDS[_speed_index]
-	speed_button.text = "Speed: %dx" % int(SPEEDS[_speed_index])
+	speed_button.text = "▶ %dx" % int(SPEEDS[_speed_index])
 
 
 func _exit_tree() -> void:

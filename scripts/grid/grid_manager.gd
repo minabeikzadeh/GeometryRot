@@ -8,7 +8,7 @@ extends Node2D
 @export var path_cells: Array[Vector2i] = []  # filled by the level; towers cannot be placed here
 @export var core_cells: Array[Vector2i] = []  # cells under the Core; also blocked
 
-var occupied: Dictionary = {} 
+var occupied: Dictionary = {}
 var hover_cell: Vector2i = Vector2i(-1, -1)
 var preview_range: float = 0.0:
 	set = set_preview_range  # range circle shown on the hovered cell
@@ -51,14 +51,14 @@ func can_place(cell: Vector2i) -> bool:
 
 func occupy(cell: Vector2i, tower: Node2D) -> void:
 	occupied[cell] = tower
-	#balance change: A placement or merge can change the build preview when hovering with cursor
+	# A merge can replace the hovered tower without moving the cursor.
 	if cell == hover_cell:
 		queue_redraw()
 
 
 func free_cell(cell: Vector2i) -> void:
 	occupied.erase(cell)
-	#balance change: clear a removed tower's range even if cursor still hovered over it
+	# Clear the old range after infection or sale, even with a stationary cursor.
 	if cell == hover_cell:
 		queue_redraw()
 
@@ -90,18 +90,14 @@ func _draw() -> void:
 	# Hover highlight: green = can build here, red = blocked, faint white = tower (click to merge)
 	if in_bounds(hover_cell):
 		var rect := Rect2(Vector2(hover_cell) * cell_size, Vector2(cell_size, cell_size))
-		# Balance change: Show a placed tower's attack range or an empty tile's build preview
 		var can_build := can_place(hover_cell)
 		var tower := occupied.get(hover_cell) as Tower
 		var radius := preview_range if can_build else 0.0
 		var col := Color(0.3, 1.0, 0.5, 0.22) if can_build else Color(1.0, 0.3, 0.3, 0.18)
 		if is_instance_valid(tower):
 			col = Color(1, 1, 1, 0.10)
-			# Balance change: Support towers buff adjacent tiles and have no attack circle.
 			if float(tower.stats.get("fire_rate", 0.0)) > 0.0:
 				radius = float(tower.stats["range"])
 		draw_rect(rect, col)
 		if radius > 0.0:
-			draw_arc(
-				rect.get_center(), radius, 0.0, TAU, 64, Color(1, 1, 1, 0.28), 1.5, true
-			)
+			draw_arc(rect.get_center(), radius, 0.0, TAU, 64, Color(1, 1, 1, 0.28), 1.5, true)

@@ -76,6 +76,14 @@ func _build_deformation() -> void:
 		_crack_idx.append(rng.randi_range(0, n - 1))
 
 
+## Ignore hits after death. queue_free only happens at the end of the frame, so without
+## this a second tower (or a splash) hitting the same frame would count the kill twice.
+func take_damage(amount: float) -> void:
+	if _gone:
+		return
+	super.take_damage(amount)
+
+
 ## Called by Oval splash. Jagged Triangles (ignore_slow) shrug it off.
 func apply_slow(mult: float, duration: float) -> void:
 	if stats["special"] == "ignore_slow":
@@ -84,17 +92,7 @@ func apply_slow(mult: float, duration: float) -> void:
 	_slow_time = maxf(_slow_time, duration)
 
 
-## Ignore hits after death. queue_free only happens at the end of the frame, so without
-## this a second tower (or a splash) hitting the same frame would count the kill twice.
-func take_damage(amount: float) -> void:
-	if _gone or health <= 0.0:
-		return
-	super.take_damage(amount)
-
-
 func _process(delta: float) -> void:
-	if _gone:
-		return
 	_time += delta
 	_glitch = maxf(0.0, _glitch - delta)
 	if randf() < delta * 0.4:
@@ -122,8 +120,9 @@ func _process(delta: float) -> void:
 	if stats.get("special", "") == "slime_trail":
 		_update_slime(delta)
 	if path_follow.progress_ratio >= 1.0:
-		_cleanup()
 		GameEvents.zombie_reached_core.emit(self)
+		_cleanup()
+
 
 
 func eat_reach() -> float:
@@ -136,8 +135,6 @@ func is_eating() -> bool:
 	if not is_instance_valid(eat_target):
 		return false
 	return global_position.distance_to(eat_target.global_position) <= eat_reach() + 1.0
-
-
 ## Drops a SlimePuddle every slime_interval seconds. The puddle goes on our parent
 ## (the level), not on us, so the trail stays behind after this zombie dies.
 func _update_slime(delta: float) -> void:
@@ -149,6 +146,7 @@ func _update_slime(delta: float) -> void:
 	puddle.setup(stats)
 	get_parent().add_child(puddle)
 	puddle.global_position = global_position
+
 
 
 func _draw() -> void:

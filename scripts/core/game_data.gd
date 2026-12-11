@@ -6,6 +6,7 @@ var shapes: Dictionary = {}  # id -> stats for towers (base and merged)
 var merges: Array = []  # list of recipes
 var zombies: Dictionary = {}  # id -> stats for zombies
 var waves: Array = []  # list of wave definitions
+var balance: Dictionary = {}
 var last_result: String = ""  # "won" or "lost"; read by the win/lose screen
 
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 	merges = _load_json("res://data/merges.json", [])
 	zombies = _load_json("res://data/zombies.json", {})
 	waves = _load_json("res://data/waves.json", [])
+	balance = _load_json("res://data/balance.json", {})
 
 
 func _load_json(path: String, fallback: Variant) -> Variant:

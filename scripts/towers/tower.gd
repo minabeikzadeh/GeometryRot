@@ -93,8 +93,8 @@ func _repair_neighbors(delta: float) -> void:
 func _find_target() -> Shape:
 	var best: Shape = null
 	var best_dist: float = float(stats["range"])
-	for z in _live_zombies():
-		var d: float = global_position.distance_to(z.global_position)
+	for z in get_tree().get_nodes_in_group("zombies"):
+		var d := global_position.distance_to(z.global_position)
 		if d <= best_dist:
 			best_dist = d
 			best = z

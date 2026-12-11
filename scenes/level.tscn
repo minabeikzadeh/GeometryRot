@@ -49,10 +49,9 @@ script = ExtResource("4_wave")
 path = NodePath("../Path2D")
 zombie_scene = ExtResource("8_zombie")
 
-[node name="MergeManager" type="Node" parent="." node_paths=PackedStringArray("grid", "economy")]
+[node name="MergeManager" type="Node" parent="." node_paths=PackedStringArray("grid")]
 script = ExtResource("5_merge")
 grid = NodePath("../Grid")
-economy = NodePath("../Economy")
 tower_scene = ExtResource("7_tower")
 
 [node name="InfectionSystem" type="Node" parent="." node_paths=PackedStringArray("grid")]

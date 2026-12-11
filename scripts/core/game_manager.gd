@@ -51,7 +51,6 @@ func _handle_click(world_pos: Vector2) -> void:
 		GameEvents.placement_failed.emit("Can't build on the path")
 
 
-#balance change: count towers on the grid so merging or infection frees a slot
 func count_towers(shape_id: String) -> int:
 	var count := 0
 	for tower: Tower in grid.occupied.values():
@@ -61,7 +60,6 @@ func count_towers(shape_id: String) -> int:
 
 
 func place_tower(shape_id: String, cell: Vector2i) -> Tower:
-	# Balance change: Check the shape's cap before allowing another shape to be created, 0 means uncapped
 	var stats: Dictionary = GameData.shapes[shape_id]
 	var limit := int(stats.get("build_limit", 0))
 	if limit > 0 and count_towers(shape_id) >= limit:
@@ -80,6 +78,29 @@ func place_tower(shape_id: String, cell: Vector2i) -> Tower:
 	grid.occupy(cell, t)
 	GameEvents.tower_placed.emit(t, cell)
 	return t
+
+
+func sell_selected_tower() -> void:
+	var refund := selected_tower_refund()
+	if refund <= 0:
+		return
+	var tower := selected_tower
+	var cell := tower.cell
+	_clear_selection()
+	grid.free_cell(cell)
+	tower.queue_free()
+	economy.add_edges(refund)
+	GameEvents.tower_removed.emit(tower, cell)
+
+
+func selected_tower_refund() -> int:
+	var tower := selected_tower
+	if state != State.PLAYING or not is_instance_valid(tower) or tower.is_queued_for_deletion():
+		return 0
+	if grid.occupied.get(tower.cell) != tower:
+		return 0
+	var refund_fraction := float(GameData.balance["economy"]["sell_refund_fraction"])
+	return floori(float(tower.stats["cost"]) * refund_fraction)
 
 
 ## Click one tower, then click an adjacent one to request a merge.
