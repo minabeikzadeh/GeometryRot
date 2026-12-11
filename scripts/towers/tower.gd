@@ -101,6 +101,7 @@ func _find_target() -> Shape:
 	return best
 
 
+## Zombies still alive this frame (a dying zombie is only freed at the end of the frame).
 func _live_zombies() -> Array:
 	return get_tree().get_nodes_in_group("zombies").filter(func(z): return z.health > 0.0)
 
@@ -153,3 +154,6 @@ func _draw() -> void:
 		var end: Vector2 = to_local(_shot_pos)
 		draw_line(Vector2.ZERO, end, Color(shape_color, a), 3.0, true)
 		draw_circle(end, 2.0 + 5.0 * a, Color(1, 1, 1, a))
+		var splash_radius := float(stats.get("splash_radius", 0.0))
+		if splash_radius > 0.0:
+			draw_arc(end, splash_radius, 0.0, TAU, 32, Color(shape_color, 0.6 * a), 2.0, true)
