@@ -101,13 +101,23 @@ I wrote 20 headless tests for the zombie specials ([tests/test_zombie_specials.g
 
 ### Will Tran
 
-#### Main Role:
+#### Main Role: Gameplay Designer (Balance)
 
-#### Sub-Role:
+I used playtests to tune tower roles, the economy, and the incentives to merge towers. Early runs favored stacking Triangles, since one tower could cover several parts of the track. I shortened the Triangle's range from 260 to 128 pixels and raised its damage per shot from 8 to 24. That made its placement matter more and gave the merged Diamond a reason to exist beyond its piercing attack. I also adjusted infection resistance so fragile damage towers and front-line walls served different jobs. [Tower stats](data/shapes.json) · [Balance PR #9](https://github.com/minabeikzadeh/GeometryRot/pull/9)
+
+I raised starting Edges from 150 to 200 to give players more opening options, then tapered kill rewards and capped wave-clear bonuses to keep late-game spending meaningful. I capped each basic shape at four towers and left merged shapes uncapped. When testing showed that four scattered towers could block further building, I added a sell option that refunds half the purchase price and frees a slot. [Balance settings](data/balance.json) · [Build and sell logic](scripts/core/game_manager.gd)
+
+#### Sub-Role: Gameplay Programmer (Systems Integration)
+
+I added build counts, merge prices, and sell feedback to the HUD, and updated the grid preview so players could inspect a placed tower's range. I also helped resolve overlaps between the tutorial, infection, and balance branches. [HUD](scripts/ui/hud.gd) · [Range preview](scripts/grid/grid_manager.gd) · [Tutorial PR #13](https://github.com/minabeikzadeh/GeometryRot/pull/13) · [Infection PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8)
 
 #### Contributions outside of roles:
 
+- Helped package and publish the merged web build and verified that it launches on itch.io. [Play Geometry Rot](https://ctran99.itch.io/geometry-rot)
+
 #### Joint contributions:
+
+- Worked with Mina and Arya through PR review to integrate the balance changes with the team's infection, zombie, and tower systems. The merged build passed the zombie-specials tests and cleared all 12 waves in a Godot 4.3 automated playthrough. [PR #9 review and changes](https://github.com/minabeikzadeh/GeometryRot/pull/9)
 
 ## Individual competency claims
 
