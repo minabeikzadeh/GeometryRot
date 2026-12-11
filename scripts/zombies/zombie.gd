@@ -135,7 +135,6 @@ func is_eating() -> bool:
 	if not is_instance_valid(eat_target):
 		return false
 	return global_position.distance_to(eat_target.global_position) <= eat_reach() + 1.0
-=======
 ## Drops a SlimePuddle every slime_interval seconds. The puddle goes on our parent
 ## (the level), not on us, so the trail stays behind after this zombie dies.
 func _update_slime(delta: float) -> void:
