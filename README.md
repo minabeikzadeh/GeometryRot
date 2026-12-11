@@ -52,23 +52,63 @@ The Rot fights back. Zombies that reach a shape beside the track stop and eat it
 | Will Tran | willTran64 | Balance: economy, build caps, merge fees, infection tuning, HUD updates |
 
 For each member's source files, commits, and PRs, see the claim sections below and the pull request list at https://github.com/minabeikzadeh/GeometryRot/pulls.
-**Arya Chaudhari**
-**Main Role: Game Logic (zombie specials)**
+## Team Member Contributions
+
+For each member's source files, commits, and PRs, see the sections below and the pull request list at https://github.com/minabeikzadeh/GeometryRot/pulls.
+
+### Mina Beikzadeh (minabeikzadeh)
+
+#### Main Role:
+
+#### Sub-Role:
+
+#### Contributions outside of roles:
+
+#### Joint contributions:
+
+### Quintin Tucker (qttucker)
+
+#### Main Role:
+
+#### Sub-Role:
+
+#### Contributions outside of roles:
+
+#### Joint contributions:
+
+### Arya Chaudhari (aryac2004)
+
+#### Main Role: Game Logic (zombie specials)
+
 I designed and integrated the zombie special abilities: Melting Circles drop slime puddles that slow nearby towers' fire rate, and Hexagon Hosts split into two Jagged Triangles where they die. This covered the zombie, spawner, and event-bus changes ([PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5)), the numbers in `data/zombies.json`, the design spec ([docs/specs/zombie_specials.md](docs/specs/zombie_specials.md)), and a fix for zombies dying twice when two towers hit them in the same frame.
 
-**Sub-Role: Gameplay Testing**
+#### Sub-Role: Gameplay Testing
+
 I wrote 20 headless tests for the zombie specials ([tests/test_zombie_specials.gd](tests/test_zombie_specials.gd)), including tests that fail without the double-kill fix. I also playtested tower balance, found that Circle splash almost never hit more than one zombie, measured it with a test scene ([tools/measure_splash.tscn](tools/measure_splash.tscn)), and fixed it in [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11).
 
-**Contributions outside of roles:**
+#### Contributions outside of roles:
+
 - Fast-forward button in the HUD (1x/2x/3x, F key), later extended to 5x by Will.
 - Fixed main after a merge left duplicate functions in `tower.gd` ([PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10)).
 - Reviewed teammates' PRs: [#8](https://github.com/minabeikzadeh/GeometryRot/pull/8#discussion_r4820399616) and [#9](https://github.com/minabeikzadeh/GeometryRot/pull/9#issuecomment-7470459749).
 - Press kit ([docs/presskit.md](docs/presskit.md)).
 
-**Joint contributions:**
+#### Joint contributions:
+
 - The slime slow multiplies with Quintin's Pentagon buffs in `tower.gd`, coordinated with him as the tower owner.
 - The Circle splash radius change was agreed with Quintin.
 - Will's tower rework and economy changes were integrated with the zombie specials in PR #9.
+
+### Will Tran
+
+#### Main Role:
+
+#### Sub-Role:
+
+#### Contributions outside of roles:
+
+#### Joint contributions:
+
 ## Individual competency claims
 
 ### Mina Beikzadeh (minabeikzadeh)
