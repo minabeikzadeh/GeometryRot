@@ -17,7 +17,7 @@ Geometry Rot is a shape-based tower defense game. Infected shapes, the Rot, marc
 | **Genre** | Tower defense, strategy |
 | **Play time** | About 15–25 minutes per run (12 waves) |
 | **Price** | Free |
-| **Play it** | [itch.io page](ADD_ITCH_LINK) |
+| **Play it** | [https://ctran99.itch.io/geometry-rot-balance](url)|
 | **Trailer** | [Watch the trailer](ADD_TRAILER_LINK) |
 | **Source** | [GitHub repository](https://github.com/minabeikzadeh/GeometryRot) |
 
