@@ -1,43 +1,203 @@
 # Geometry Rot
 
-Shape-based tower defense for ECS 179. Place shapes, merge them into stronger forms, and stop the infected shapes ("the Rot") from reaching the Core.
+Shape-based tower defense for ECS 179. The zombies are infected shapes ("the Rot"). Place shapes beside the track, merge them into stronger forms, and stop the Rot from reaching the Core. If a zombie reaches a shape beside the track, it stops and eats it, and the shape turns into a zombie.
 
 **Engine:** Godot 4.3+ (GDScript), GL Compatibility renderer.
 
-## Run it
+## Play it
 
-1. Install Godot 4.3 or newer (standard build, not .NET).
-2. Open Godot, click **Import**, and select `project.godot`.
-3. Press **F5**. The main scene is `scenes/main_menu.tscn`.
+- **Web version (itch.io):** [add link]
+- **Trailer:** [add link] (source video is in the course Trailers folder)
+- **Press kit:** [add link]
+- **Run from source:** install Godot 4.3 or newer (standard build, not .NET), click Import, select `project.godot`, and press F5. The main scene is `scenes/main_menu.tscn`.
 
-> The skeleton was written without being opened in Godot. Expect to fix a few small errors the first time you run it (see "First 30 minutes" below).
+## Game summary
 
-## Controls (current skeleton)
+You defend the Core in the middle of the screen against 12 waves of infected shapes that follow a winding track. You start with Edges (the currency), earn more for each kill and a bonus for each cleared wave, and spend them on four base shapes. Two matching shapes placed side by side can be merged into a stronger shape. Zombies that reach a shape beside the track stop and eat it, so where you build matters. Survive all 12 waves with the Core still standing to win.
 
-- **Left click** an empty cell: place the selected shape (pick one from the bottom bar).
-- **Left click** a tower, then an adjacent tower: request a merge.
-- **Right click**: cancel selection.
-- **Start Wave** button: begins wave 1; later waves start automatically.
+## How to play (walkthrough)
+
+1. Press **Play**. A short tutorial slideshow explains the game. Skip it with the button or Esc.
+2. Pick a shape in the bottom bar and left click an empty grid cell to place it. You can't build on the track or the Core. Right click cancels.
+3. Press **Start Wave**. Later waves start automatically, and clearing a wave pays a bonus.
+4. To merge, click one shape, then click a shape right next to it. The toast shows which merges are possible and what they cost.
+5. Keep long range shapes back from the track. Zombies only shift a short distance sideways, so shapes two or more cells from the track edge can't be eaten. Put a Pentagon or Hexagon next to important shapes, because buffed shapes are infected more slowly.
+6. The **Speed** button (or the F key) cycles through faster game speeds.
+
+**Shapes:** Triangle (sniper), Square (wall), Circle (splash), Pentagon (support, buffs neighbors).
+
+**Merges:** Triangle + Triangle = Diamond (pierces a line of zombies), Square + Square = Rectangle (big wall), Circle + Circle = Oval (big splash that slows), Pentagon + Pentagon = Hexagon (bigger buff, heals neighbors), Triangle + Circle = Spike Ball (unfinished).
+
+**Zombies:** Cracked Square (slow, tough), Melting Circle (quick, leaves slime that slows shapes), Jagged Triangle (fast, ignores slow), Hexagon Host (splits into Jagged Triangles when killed).
+
+## Controls
+
+- Left click an empty cell: place the selected shape.
+- Left click a shape, then an adjacent shape: merge them.
+- Right click: cancel.
+- Speed button or F: change game speed.
+- Tutorial: Next/Back buttons or arrow keys, Esc to skip.
+
+## Team and roles
+
+| Member | GitHub | Main work (confirm and edit) |
+|---|---|---|
+| Mina Beikzadeh | minabeikzadeh | Base game architecture, grid and placement, merge flow, wave flow, infection system, tutorial and main menu, repo setup (PR template, style guide, branch rules, task docs) |
+| Quintin Tucker | qttucker | Gameplay Systems Programmer (tower specials): splash, Oval slow and zombie slow/immunity handling, Diamond pierce beam, Pentagon/Hexagon neighbor buffs and repair, visual feedback for tower effects |
+| Arya Chaudhari | aryac2004 | Zombie specials (slime trail, split on death), tests, PR reviews, Circle splash balance |
+| [name] | willTran64 | Balance: economy, build caps, merge fees, infection tuning, HUD updates |
+
+For each member's source files, commits, and PRs, see the claim sections below and the pull request list at https://github.com/minabeikzadeh/GeometryRot/pulls.
+
+## Individual competency claims
+
+### Mina Beikzadeh (minabeikzadeh)
+
+**AI disclosure.** I used Claude while building this project. It helped write the initial skeleton, fis zome bugs and edit this README, evrything else was done by me including the code, the design and decisions, ran and tested the game, resolved merge conflicts, and reviewed teammates' PRs. 
+
+#### Claim 1: Versioning and Team Development (Developed)
+
+- **Problem:** Four people needed to work in parallel on one Godot project without breaking main, and scene files cause merge conflicts.
+- **My contribution and decisions:** I set up the workflow: one branch per feature, small PRs, a PR template with a checklist, branch protection on main, and a rule that scenes are edited by one person at a time. I wrote `docs/CONTRIBUTING.md` and `docs/TASKS.md` to split ownership by file. I resolved real merge conflicts: a README conflict and a rejected push, and the `spawn_zombie` signature conflict on PR #8. I opened separate PRs for separate changes (#7 menu and tutorial, #8 infection and balance).
+- **Evidence:** [.github/pull_request_template.md](.github/pull_request_template.md), [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md), [docs/TASKS.md](docs/TASKS.md), [PR #7](https://github.com/minabeikzadeh/GeometryRot/pull/7), [PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8), [commit history](https://github.com/minabeikzadeh/GeometryRot/commits/main). [add link to the commit where you resolved a conflict]
+- **How it supports the level:** It shows the versioning workflow applied to a specific problem: parallel work, conflicts found and resolved, and a PR process that caught a real bug before it merged (Arya's review of #8 found the `spawn_zombie` conflict that would have given split zombies a huge health multiplier).
+
+#### Claim 2: Code Standards and Review (Developed)
+
+- **Problem:** Code from four people needed one style and a review process so bugs get caught before merging.
+- **My contribution and decisions:** I wrote `docs/STYLE_GUIDE.md` (gdformat and gdlint, balance in JSON, one signal bus) and the PR template's reviewer section, which requires a specific comment instead of "LGTM". I got the code to pass gdlint with 0 errors. I reviewed teammates' PRs: I approved #10 (duplicate function fix), requested changes on #9 (scope, `project.godot` version bump, lost splash ring, hardcoded numbers), and reviewed #11.
+- **Evidence:** [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md), [PR #10 review](https://github.com/minabeikzadeh/GeometryRot/pull/10), [PR #9 review](https://github.com/minabeikzadeh/GeometryRot/pull/9), [PR #11 review](https://github.com/minabeikzadeh/GeometryRot/pull/11).
+- **How it supports the level:** The style guide was applied to real code (lint fixes), and the reviews found concrete problems: a duplicate function that stops Godot from parsing the script, a project version bump that affects everyone, and hardcoded balance numbers.
+
+#### Claim 3: System Interrelations (Mastered)
+
+- **Problem:** Towers, zombies, waves, economy, merging and infection all affect each other, and adding one system must not break the others.
+- **My contribution and decisions:** I chose a signal bus (`GameEvents`) over direct references so systems can change independently, and data-driven JSON for shapes, merges, zombies and waves so balance changes need no code changes. I wrote the first version of the infection system, which connects zombies, towers, the grid, the spawner and the economy: a zombie stops beside a tower and eats it, the tower's `infect_progress` fills, and the finished tower becomes a zombie through the spawner while the grid cell is freed and `tower_removed` and `tower_infected` fire. I also built the wave bonus and speed controls on the same signals. Will later tuned parts of this in #9 (crowd bonus, tower resistance, bonus cap); the first version and the structure are mine.
+- **Why I chose this approach, and what I evaluated:** I used signals instead of direct calls so a change in one system (for example tower infection) would not require editing the others. The cost is that connections are harder to trace, so I documented the signals in `docs/ARCHITECTURE.md`. I tested infection by placing a shape next to the track versus two cells away and at first it was eeating everything so I changred it to only figures 1.5 pixels away. When branches were combined, review found two integration bugs: the `spawn_zombie` signature conflict between my infection branch and Arya's split-zombie work (found in Arya's review of #8,), and a splash ring lost in a merge (found in my review of #9) which was fixed.
+- **Evidence:** [scripts/core/game_events.gd](scripts/core/game_events.gd), [scripts/systems/infection_system.gd](scripts/systems/infection_system.gd), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8).
+- **How it supports the level:** I focused on making the systems work together, not just making each feature work alone. The modular design (signals plus JSON data) is why teammates could add tower specials, zombie specials and balance changes in separate PRs without rewriting my code. The integration bugs above came from combining branches, and review caught them before they shipped.
+
+#### Claim 4 (backup): Game Systems (Mastered)
+
+- **Problem:** Building towers, merging them, and waves needed to work as a coherent game loop.
+- **My contribution and decisions:** I built the grid and tower placement system, the click-to-merge flow with adjacency and recipe checks, and the wave rewards. I decided to keep merge recipes in JSON so we could add or change combinations without editing the code, and I made the wave system pay a bonus for clearing each wave. Teammates later added build limits and merge fees (#9), which build on my placement and merge code.
+- **Evidence:** [scripts/grid/grid_manager.gd](scripts/grid/grid_manager.gd), [scripts/systems/merge_manager.gd](scripts/systems/merge_manager.gd), [scripts/systems/wave_spawner.gd](scripts/systems/wave_spawner.gd), [data/merges.json](data/merges.json). 
+- **How it supports the level:** I built several core parts of the game loop and made decisions that kept them easy to maintain and expand: recipes in data, one place for placement rules, and waves defined in JSON. I tested the merge flow by placing two Triangles side by side and merging them, then trying cases that should fail: two Triangles that were not adjacent, and a Triangle with a Square (no recipe). Each failure should show a toast instead of silently doing nothing. Early on, the merged shape appeared in the wrong place for one frame because its position was set before it was added to the grid. I fixed this by adding it to the grid first and then setting its position. I also made merge_failed send a specific message ("Shapes must be side by side to merge", "has no recipe") so a player can tell why the merge didn't work.
+- 
+### Quintin Tucker (qttucker)
+
+**Role:** Gameplay Systems Programmer (Main Role) / Systems & Data (Sub-Role) — tower specials and data-driven shape behaviors.
+
+**AI disclosure.** I used AI tools to help debug issues, match the repository's coding style, and help draft and format these README claims. I personally designed, implemented, verified, and tested the tower special behaviors, visual feedback, and data-driven changes across my branches and PRs.
+
+#### Claim 1: Engine Usage (Developed)
+
+- **Problem:** Implementing four distinct tower specials (splash, slow, full-range pierce, and adjacent support buffs/repair) in Godot 4 without introducing physics-body overhead, stale node references, or brittle scene paths.
+- **My contribution and decisions:**
+  - Used Godot's `Geometry2D.get_closest_point_to_segment()` in `Tower._pierce()` ([scripts/towers/tower.gd](scripts/towers/tower.gd#L135-L143)) to compute capsule/segment hit detection along Diamond's full range rather than spawning temporary `Area2D` or `RayCast2D` nodes per shot.
+  - Handled Godot's deferred `queue_free()` node lifecycle with `_live_zombies()` ([scripts/towers/tower.gd](scripts/towers/tower.gd#L104-L106)), filtering `get_tree().get_nodes_in_group("zombies")` on `health > 0.0` so splash and pierce attacks do not re-hit zombies that already died earlier in the same frame.
+  - Bound each tower to the grid via safe scene-tree parenting (`_grid = get_parent() as GridManager` in `_ready()`, [scripts/towers/tower.gd](scripts/towers/tower.gd#L22-L24)) with null checks instead of hardcoded relative paths (`get_node("../../Grid")`), matching how both `GameManager` and `MergeManager` instantiate towers under `Grid`.
+  - Used Godot's 2D CanvasItem drawing pipeline (`_draw()`, `to_local()`, `draw_arc()`, `draw_line()`) and guarded buff redraws with `is_equal_approx(best, buff_multiplier)` ([scripts/towers/tower.gd](scripts/towers/tower.gd#L81-L83)) so towers only call `queue_redraw()` when their buff state actually changes.
+- **Evidence:** [scripts/towers/tower.gd](scripts/towers/tower.gd) (lines 22–24, 75–90, 104–106, 135–159), commit [fda37d7](https://github.com/minabeikzadeh/GeometryRot/commit/fda37d7) (`_live_zombies` and splash arc), commit [2c155d3](https://github.com/minabeikzadeh/GeometryRot/commit/2c155d3) (`Geometry2D` pierce beam), commit [6254652](https://github.com/minabeikzadeh/GeometryRot/commit/6254652) (`_grid` parenting and dirty-checked redraws), [PR #1](https://github.com/minabeikzadeh/GeometryRot/pull/1), [PR #3](https://github.com/minabeikzadeh/GeometryRot/pull/3), [PR #4](https://github.com/minabeikzadeh/GeometryRot/pull/4), [PR #6](https://github.com/minabeikzadeh/GeometryRot/pull/6).
+- **How it supports the level:** Rather than following a single boilerplate pattern, I applied multiple Godot engine services (`Geometry2D`, scene groups, typed parent lookup, and CanvasItem custom drawing) to distinct gameplay problems and explicitly diagnosed engine-specific pitfalls—most notably deferred deletion via `queue_free()` causing same-frame dead nodes to remain in scene-tree groups.
+
+#### Claim 2: Game Systems (Developed)
+
+- **Problem:** Base and merged towers all behaved as single-target shooters in the skeleton, leaving Circle, Diamond, Oval, Pentagon, and Hexagon without mechanical differentiation or data-driven tuning hooks.
+- **My contribution and decisions:**
+  - Replaced single-target `_attack()` logic with a data-driven `match stats["special"]` dispatcher ([scripts/towers/tower.gd](scripts/towers/tower.gd#L111-L122)) handling `splash`, `splash_slow`, and `pierce`, and extended [data/shapes.json](data/shapes.json#L4-L10) with balance parameters (`slow_mult`, `slow_duration`, `pierce_width`, `repair_per_sec`) so tuning requires no script edits.
+  - Implemented Oval's slow effect across `Tower._splash()` and `Zombie.apply_slow()` ([scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L85-L100)) with explicit combat rules: Jagged Triangles (`ignore_slow`) shrug off the debuff, multiple hits take the strongest multiplier (`minf`) and refresh the remaining duration (`maxf`) without stacking to zero speed, and `speed_multiplier` resets cleanly to `1.0` on expiration.
+  - Designed Pentagon (`buff_adjacent`) and Hexagon (`buff_and_repair`) support rules ([scripts/towers/tower.gd](scripts/towers/tower.gd#L73-L90)) as pull-based per-frame neighbor queries via `_grid.get_adjacent_towers(cell)`, where the strongest neighbor wins (no multiplicative buff stacking) and Hexagon continuously calls `n.heal(repair_per_sec * delta)`. Polling neighbors every frame rather than scattering recalculation callbacks across placement, merge, sale, and infection prevented stale buffs when teammates later added tower infection (which also reads `tower.buff_multiplier` for infection resistance) and slime fire-rate debuffs.
+  - Delivered each mechanic in a focused feature branch and stacked PR sequence ([PR #1](https://github.com/minabeikzadeh/GeometryRot/pull/1) → [PR #2](https://github.com/minabeikzadeh/GeometryRot/pull/2) → [PR #3](https://github.com/minabeikzadeh/GeometryRot/pull/3) → [PR #4](https://github.com/minabeikzadeh/GeometryRot/pull/4) → [PR #6](https://github.com/minabeikzadeh/GeometryRot/pull/6)), and later signed off on raising Circle's `splash_radius` in `data/shapes.json` after playtesting showed 60 px rarely caught two zombies given wave spawn spacing.
+- **Evidence:** [scripts/towers/tower.gd](scripts/towers/tower.gd) (lines 54–90, 111–143), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd) (lines 85–100), [data/shapes.json](data/shapes.json) (lines 4–10), commits [fda37d7](https://github.com/minabeikzadeh/GeometryRot/commit/fda37d7), [5872fc6](https://github.com/minabeikzadeh/GeometryRot/commit/5872fc6), [2c155d3](https://github.com/minabeikzadeh/GeometryRot/commit/2c155d3), [6254652](https://github.com/minabeikzadeh/GeometryRot/commit/6254652), [PR #1](https://github.com/minabeikzadeh/GeometryRot/pull/1)–[PR #4](https://github.com/minabeikzadeh/GeometryRot/pull/4), and [PR #6](https://github.com/minabeikzadeh/GeometryRot/pull/6).
+- **How it supports the level:** This demonstrates applying system-design rules (dispatch, status-effect invariants, non-stacking caps, immunity counterplay, and stale-state-free spatial buffs) across five distinct tower behaviors while keeping balance in JSON and cleanly integrating with teammates' zombie, merge, slime, and infection systems.
+
+#### Claim 3: Interaction Design (Developed)
+
+- **Problem:** Because Geometry Rot renders all shapes procedurally without sprite sheets or floating combat text, players cannot tell whether splash hit neighboring zombies, how far a pierce beam reaches, which zombies are slowed (or immune), or which towers are receiving a Pentagon/Hexagon buff.
+- **My contribution and decisions:**
+  - **Splash area legibility:** Added a fading impact ring (`draw_arc(end, splash_radius, ...)` in [scripts/towers/tower.gd](scripts/towers/tower.gd#L157-L159)) synced to `SHOT_DURATION` and tinted with `shape_color` so the drawn circle matches the exact `splash_radius` used in damage calculation.
+  - **Pierce trajectory legibility:** Overwrote `_shot_pos = end` in `Tower._pierce()` ([scripts/towers/tower.gd](scripts/towers/tower.gd#L138)) so the existing shot line renders across the full range vector rather than terminating at the first target, visually matching the full-length piercing hitbox.
+  - **Slow status and immunity contrast:** Added `SLOW_TINT` (`#7fb8ff`) outline lerping in `Zombie._draw()` ([scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L10), [lines 144–147](scripts/zombies/zombie.gd#L144-L147)) whenever `_slow_time > 0.0`. Slowed zombies shift visibly icy-blue while immune Jagged Triangles keep their normal outline, teaching the immunity rule directly through play.
+  - **Spatial support coverage:** Added an inner magenta ring (`BUFF_COLOR = #ff7de1` at `radius * 0.45`, matching Pentagon/Hexagon's palette) in `Tower._draw()` ([scripts/towers/tower.gd](scripts/towers/tower.gd#L6), [lines 148–149](scripts/towers/tower.gd#L148-L149)) for any tower with `buff_multiplier > 1.0`, giving immediate placement, merge, and removal feedback on which neighbors are buffed.
+- **Evidence:** [scripts/towers/tower.gd](scripts/towers/tower.gd) (lines 6, 138, 146–159), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd) (lines 10, 144–147), commits [fda37d7](https://github.com/minabeikzadeh/GeometryRot/commit/fda37d7), [5872fc6](https://github.com/minabeikzadeh/GeometryRot/commit/5872fc6), [2c155d3](https://github.com/minabeikzadeh/GeometryRot/commit/2c155d3), [6254652](https://github.com/minabeikzadeh/GeometryRot/commit/6254652).
+- **How it supports the level:** Each hidden combat rule is paired with an immediate, geometrically accurate, color-coded visual cue built into the procedural rendering style. The cues distinguish active states from exceptions (e.g., slowed zombies vs. immune Jagged Triangles, buffed vs. unbuffed neighbors) without cluttering the HUD.
+
+
+### Arya Chaudhari (aryac2004)
+
+**Role:** Game Logic , sub role was Gameplay Testing
+
+**AI disclosure.** I used Claude (AI) throughout this project the splash measurement tool, and helped draft these claims. It also playtested and observed the Circle splash problem, ran the measurements and resolved merge conflicts.
+lin
+#### Claim 1: Versioning and Team Development (Developed)
+
+- **Problem:** Landing a feature that touched files owned by three teammates (`zombie.gd`, `wave_spawner.gd`, `tower.gd`, `hud.gd`) while main kept moving underneath it, without breaking the project for everyone else.
+- **My contribution and decisions:**
+  - Built zombie specials on my own branch (`Arya`) and opened [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5), keeping it to the feature files only. Godot 4.7 re-saved `project.godot`, `main_menu.tscn`, and `shapes.json` with no real content changes; I discarded those instead of committing them.
+  - When Quintin's tower specials landed on main first, I merged main into my branch and resolved the `zombie.gd` conflict so both sets of changes were kept (commit [0f73cf2](https://github.com/minabeikzadeh/GeometryRot/commit/0f73cf2)).
+  - I merged PR #5 before it was reviewed, and the merge silently left two copies of `_update_buff()` and `_repair_neighbors()` in `tower.gd`. Godot could no longer parse `Tower`, so main stopped running. I traced the parse error to the merge, removed only the duplicates in a separate [PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10) (commit [971cc52](https://github.com/minabeikzadeh/GeometryRot/commit/971cc52)), and waited for Mina's approval before merging.
+  - Kept the Circle balance change in its own [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11) on a fresh branch from main, after getting the owner's approval.
+- **Evidence:** [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5), [PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10), [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11), commits [0f73cf2](https://github.com/minabeikzadeh/GeometryRot/commit/0f73cf2) (merging main and resolving the conflict) and [971cc52](https://github.com/minabeikzadeh/GeometryRot/commit/971cc52) (the duplicate-function fix).
+- **How it supports the level:** It shows the team's git process applied under real problems: a conflict with a teammate's work, and a "clean" merge that still broke main. I diagnosed it, fixed it in an isolated reviewed PR, and changed my process: I now open the project in Godot after every update from main, before pushing.
+
+#### Claim 2: Code Standards and Review (Developed)
+
+- **Problem:** Integration branches were combining several people's work, and conflicts could merge "cleanly" while still breaking behavior.
+- **My contribution and decisions:**
+  - Reviewed Mina's [PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8): its `spawn_zombie(zombie_id, hp_mult)` clashed with main's `spawn_zombie(zombie_id, progress)`, so resolving the conflict by keeping #8's version would pass split children's path position in pixels as their health multiplier (thousands of times normal health). I suggested a single signature with both parameters, which is what main uses now.
+  - Reviewed Will's [PR #9](https://github.com/minabeikzadeh/GeometryRot/pull/9) and requested changes: merge conflicts with main, the Circle splash ring deleted from `tower.gd` (which I traced to his merge of my older `Arya` branch at `3f86430`, from before I combined my work with Quintin's), gdlint failures, a hardcoded merge fee that the style guide says belongs in `data/*.json`, and a difficulty question backed by a headless test.
+  - Checked my own code against `docs/STYLE_GUIDE.md`: gdlint caught a constant declared after `@export` in `hud.gd`, which I fixed; the split goes through a new `GameEvents.zombie_split` signal ([scripts/core/game_events.gd](scripts/core/game_events.gd#L31)) documented in `docs/ARCHITECTURE.md`; all slime and split numbers live in `data/zombies.json`; and I left other members' pre-existing gdformat failures out of my PRs.
+- **Evidence:** [PR #8 review](https://github.com/minabeikzadeh/GeometryRot/pull/8)[https://github.com/minabeikzadeh/GeometryRot/pull/8#discussion_r4820399616], [PR #9 review](https://github.com/minabeikzadeh/GeometryRot/pull/9)[https://github.com/minabeikzadeh/GeometryRot/pull/9#issuecomment-7470459749], [PR #10 description](https://github.com/minabeikzadeh/GeometryRot/pull/10), Mina's Claim 1 above (notes that my #8 review caught the `spawn_zombie` bug before it merged).
+- **How it supports the level:** Both reviews name the file, the exact problem, its consequence, and a fix, not just "LGTM". One caught a real bug before merge, confirmed by its author. The other traced a lost feature back through the merge history, including to my own branch.
+
+#### Claim 3: Interaction Loops (Developed)
+
+- **Problem:** The base loop (place towers, watch the wave, adjust) had no enemies that pushed back on where or when you build, so placement decisions never changed between waves.
+- **My contribution and decisions:**
+  - **Slime trail:** Melting Circles drop puddles that slow any tower within 56 px to 60% fire rate for 4 s ([scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L116)). The radius only reaches the row of cells next to the path, which makes that row high reward (most shots) but high risk. Within a wave the player sees towers slow down; across waves they learn to build one row back or kill circles early.
+  - **Split on death:** A dying Hexagon Host releases 2 Jagged Triangles where it died ([scripts/zombies/zombie.gd](scripts/zombies/zombie.gd#L166-L171), [scripts/systems/wave_spawner.gd](scripts/systems/wave_spawner.gd#L61-L67)), so a kill near the exit can still leak. The player learns to deal damage early on the path.
+  - **Diagnosed a loop-breaking case:** if slows stacked (0.6 × 0.6 × …), a wave of 8 circles could freeze a tower completely, leaving nothing to respond to. Puddles don't stack; a tower takes only the strongest single slow ([scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd#L22-L28)).
+  - **Wave-clear order:** split children spawn before the host's kill is counted, so a wave can't end while its children are still alive. The bug this prevents is covered by the test "wave does not clear until the children die".
+  - Added fast forward (1x/2x/3x, F key, [scripts/ui/hud.gd](scripts/ui/hud.gd#L53-L84)) to shorten the waiting part of the loop.
+- **Evidence:** [scripts/zombies/slime_puddle.gd](scripts/zombies/slime_puddle.gd), [scripts/zombies/zombie.gd](scripts/zombies/zombie.gd) (lines 116, 166–171), [scripts/systems/wave_spawner.gd](scripts/systems/wave_spawner.gd) (lines 61–67), [docs/specs/zombie_specials.md](docs/specs/zombie_specials.md), [tests/test_zombie_specials.gd](tests/test_zombie_specials.gd) (20 headless checks), [PR #5](https://github.com/minabeikzadeh/GeometryRot/pull/5).
+- **How it supports the level:** Each special adds a rule the player learns through Cook's loop (action → system response → feedback → updated mental model) at two time scales: within a wave and across waves. The design decisions (radius tied to grid rows, no stacking, spawn order) were made to keep the loop readable and answerable. One limitation remains: a slowed tower has no visual cue of its own, so the player infers it from the puddle ring and slower firing.
+
+#### Claim 4: Evaluation and Iteration (Developed)
+
+- **Problem:** While playtesting, Circle towers almost never hit more than one zombie, except on Hexagon splits. Circle played like a weaker, more expensive Triangle, and its splash special made no visible difference.
+- **My contribution and decisions:**
+  - Diagnosed the cause from the data: Circle's `splash_radius` was 60 px, but waves spawn zombies about 84–116 px apart, so a second zombie was rarely in range.
+  - Measured it instead of relying on feel, using a test scene that places 8 Circles, plays waves 1–5, and counts zombies damaged per shot ([tools/measure_splash.tscn](tools/measure_splash.tscn)). At 60 px, **11%** of shots hit 2+ zombies (1.14 per shot, 552 shots).
+  - Got Quintin's approval as tower specials owner, then raised Circle's `splash_radius` to 120 in `data/shapes.json` in its own [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11#pullrequestreview-6272379274).
+  - Re-measured on the same waves: **59%** (1.96 per shot, 392 shots). Playing it by hand, splash went from only catching Hexagon split children to hitting groups on almost every shot, and the wider splash ring made the area of effect easy to see.
+- **Evidence:** [docs/playtests/circle_splash.md](docs/playtests/circle_splash.md) (observation, cause, change, results), [tools/measure_splash.gd](tools/measure_splash.gd), [PR #11](https://github.com/minabeikzadeh/GeometryRot/pull/11).
+- **How it supports the level:** It follows the full cycle: observe a real interaction problem in play, identify its cause, revise the game with the owner's agreement, and verify the result with the same measurement before and after. One problem remains: zombies have no health bar or hit flash, so players still can't easily see splash damage land. I've raised it as a follow-up.
+
+
+### [Teammate name] (willTran64)
+
+[Add your competency claims here.]
 
 ## Folder layout
 
 | Folder | What lives there |
 |---|---|
-| `scripts/core` | Autoloads (`GameEvents`, `GameData`), `Shape` base class, `GameManager` |
-| `scripts/towers` | `Tower` |
-| `scripts/zombies` | `Zombie` |
-| `scripts/grid` | `GridManager` |
-| `scripts/systems` | `MergeManager`, `WaveSpawner`, `InfectionSystem`, `EconomyManager` |
-| `scripts/ui` | HUD, main menu, win/lose |
-| `scenes` | `.tscn` files |
+| `scripts/core` | Autoloads (GameEvents, GameData), Shape base class, GameManager |
+| `scripts/towers` | Tower |
+| `scripts/zombies` | Zombie, SlimePuddle |
+| `scripts/grid` | GridManager |
+| `scripts/systems` | MergeManager, WaveSpawner, InfectionSystem, EconomyManager |
+| `scripts/ui` | HUD, main menu, tutorial, win/lose |
+| `scenes` | .tscn files |
 | `data` | JSON balance data: shapes, merge recipes, zombies, waves |
-| `assets` | Sprites, audio, shaders, effects (empty for now; shapes are drawn in code) |
-| `docs` | Task list and architecture notes |
+| `tests` and `tools` | Zombie specials tests, splash measurement tool, path generator |
+| `docs` | Task list, architecture notes, style guide, playtest notes |
 
 ## Ground rules
 
-- **Balance lives in `data/*.json`.** Do not hardcode stats in scripts.
-- **Systems talk through `GameEvents` signals**, not direct references, so we can work in parallel without conflicts.
-- **One owner per script** (see `docs/TASKS.md`). If you need a change in someone else's file, message them or make a small PR.
-- **Git:** one branch per feature, small PRs, merge to `main` only if the project still opens and runs. Do not commit `.godot/`.
-- **Scenes cause merge conflicts.** Avoid two people editing the same `.tscn` at once; tell the group before you touch `level.tscn`.
+- Balance lives in `data/*.json`. Do not hardcode stats in scripts.
+- Systems talk through `GameEvents` signals, not direct references.
+- One owner per script (see `docs/TASKS.md`). If you need a change in someone else's file, message them or make a small PR.
+- Git: one branch per feature, small PRs, merge to main only if the project still opens and runs. Do not commit `.godot/`.
+- Avoid two people editing the same `.tscn` at once; tell the group before you touch `level.tscn`.
