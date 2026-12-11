@@ -1,15 +1,16 @@
 extends CanvasLayer
 ## Edges, Core health, wave counter, shape picker, and short messages. OWNER: Member 3.
 
-# Merge fix: Keep the tutorial setup and main's three-speed control.
 const TutorialScript := preload("res://scripts/ui/tutorial.gd")
-const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
+const SPEEDS: Array[float] = [1.0, 2.0, 3.0, 5.0]
 
 @export var game_manager: GameManager
 
 var speed_button: Button
+var _sell_button: Button
 var _toast_tween: Tween
 var _speed_index := 0
+var _build_buttons: Dictionary = {}
 
 @onready var edges_label: Label = $Root/TopBar/EdgesLabel
 @onready var core_label: Label = $Root/TopBar/CoreLabel
@@ -24,41 +25,84 @@ func _ready() -> void:
 	GameEvents.wave_started.connect(
 		func(i): wave_label.text = "Wave %d / %d" % [i + 1, GameData.waves.size()]
 	)
-	# Merge fix: The wave bonus signal becomes available when PR #8 lands.
-	if GameEvents.has_signal("wave_bonus"):
-		GameEvents.connect(
-			"wave_bonus", func(a): show_toast("Wave cleared! +%d Edges" % a, Color("#ffd24f"))
-		)
+	GameEvents.wave_bonus.connect(
+		func(a): show_toast("Wave cleared! +%d Edges" % a, Color("#ffd24f"))
+	)
 	GameEvents.placement_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_completed.connect(
 		func(t): show_toast("Merged into %s!" % t.stats["name"], Color("#7dff9a"))
 	)
-	GameEvents.tower_selected.connect(
-		func(_t): show_toast("Now click an adjacent shape to merge", Color("#cfd8ff"))
-	)
+	GameEvents.tower_selected.connect(_show_merge_options)
 
 	add_child(TutorialScript.new())
 
 	var group := ButtonGroup.new()
 	for id in ["triangle", "square", "circle", "pentagon"]:
 		var b := Button.new()
-		b.text = "%s (%d)" % [GameData.shapes[id]["name"], GameData.shapes[id]["cost"]]
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = (id == game_manager.selected_shape_id)
 		b.pressed.connect(func(): game_manager.selected_shape_id = id)
 		shape_buttons.add_child(b)
+		_build_buttons[id] = b
+	GameEvents.tower_placed.connect(func(_tower, _cell): _refresh_build_buttons())
+	GameEvents.tower_removed.connect(func(_tower, _cell): _refresh_build_buttons())
+	GameEvents.merge_completed.connect(func(_tower): _refresh_build_buttons())
+	_refresh_build_buttons()
 	$Root/StartWaveButton.pressed.connect(
 		func():
 			game_manager.start_first_wave()
 			$Root/StartWaveButton.hide()
 	)
 	_build_speed_button()
+	_sell_button = Button.new()
+	_sell_button.name = "SellButton"
+	_sell_button.focus_mode = Control.FOCUS_NONE
+	_sell_button.hide()
+	_sell_button.pressed.connect(game_manager.sell_selected_tower)
+	$Root/TopBar.add_child(_sell_button)
 
 
-## Fast forward: cycles 1x -> 2x -> 3x -> 1x. Scales Engine.time_scale, so every timer,
-## tween and movement speeds up together. Towers hit instantly, so nothing tunnels at 3x.
+func _process(_delta: float) -> void:
+	var refund := game_manager.selected_tower_refund()
+	_sell_button.visible = refund > 0
+	if refund > 0:
+		var label := "Sell for %d Edges" % refund
+		if _sell_button.text != label:
+			_sell_button.text = label
+
+
+func _refresh_build_buttons() -> void:
+	for id in _build_buttons:
+		var button: Button = _build_buttons[id]
+		var stats: Dictionary = GameData.shapes[id]
+		button.text = "%s (%d)" % [stats["name"], stats["cost"]]
+		var limit := int(stats.get("build_limit", 0))
+		if limit > 0:
+			button.text += "  %d/%d" % [game_manager.count_towers(id), limit]
+
+
+func _show_merge_options(node: Node2D) -> void:
+	var tower := node as Tower
+	var options := PackedStringArray()
+	for neighbor: Tower in game_manager.grid.get_adjacent_towers(tower.cell):
+		var result_id := GameData.find_merge_result(tower.shape_id, neighbor.shape_id)
+		if result_id.is_empty():
+			continue
+		var option := (
+			"%s (%d Edges)"
+			% [GameData.shapes[result_id]["name"], MergeManager.merge_fee(tower, neighbor)]
+		)
+		if not options.has(option):
+			options.append(option)
+	var message := "No adjacent shape can merge"
+	if not options.is_empty():
+		message = "Merge into %s" % " or ".join(options)
+	show_toast(message, Color("#cfd8ff"))
+
+
+## Fast forward cycles through SPEEDS. Timers, tweens, and movement speed up together.
 func _build_speed_button() -> void:
 	speed_button = Button.new()
 	speed_button.name = "SpeedButton"
@@ -71,7 +115,6 @@ func _build_speed_button() -> void:
 	speed_button.offset_right = -196.0
 	speed_button.offset_bottom = -16.0
 	speed_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	speed_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	speed_button.pressed.connect(cycle_speed)
 	_apply_speed()
 

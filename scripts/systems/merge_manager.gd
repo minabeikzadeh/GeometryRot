@@ -6,6 +6,8 @@ extends Node
 @export var grid: GridManager
 @export var tower_scene: PackedScene
 
+@onready var economy: EconomyManager = (get_parent() as GameManager).economy
+
 
 func _ready() -> void:
 	GameEvents.merge_requested.connect(_on_merge_requested)
@@ -17,6 +19,11 @@ func can_merge(a: Tower, b: Tower) -> bool:
 	if not _are_adjacent(a, b):
 		return false
 	return GameData.find_merge_result(a.shape_id, b.shape_id) != ""
+
+
+static func merge_fee(a: Tower, b: Tower) -> int:
+	var fee_fraction := float(GameData.balance["economy"]["merge_fee_fraction"])
+	return ceili((int(a.stats["cost"]) + int(b.stats["cost"])) * fee_fraction)
 
 
 func _are_adjacent(a: Tower, b: Tower) -> bool:
@@ -32,10 +39,14 @@ func _on_merge_requested(a: Node2D, b: Node2D) -> void:
 	if not _are_adjacent(ta, tb):
 		GameEvents.merge_failed.emit("Shapes must be side by side to merge")
 		return
-	if GameData.find_merge_result(ta.shape_id, tb.shape_id) == "":
+	var result_id := GameData.find_merge_result(ta.shape_id, tb.shape_id)
+	if result_id == "":
 		GameEvents.merge_failed.emit("%s + %s has no recipe" % [ta.stats["name"], tb.stats["name"]])
 		return
-	var result_id := GameData.find_merge_result(ta.shape_id, tb.shape_id)
+	var fee := merge_fee(ta, tb)
+	if not economy.spend(fee):
+		GameEvents.merge_failed.emit("Not enough Edges to merge (need %d)" % fee)
+		return
 	var target_cell := tb.cell  # result takes the cell of the second tower
 	var combined_health_frac := (ta.health / ta.max_health + tb.health / tb.max_health) / 2.0
 

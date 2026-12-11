@@ -41,6 +41,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _build_slides() -> Array:
+	var economy: Dictionary = GameData.balance["economy"]
+	var merge_percent := roundi(float(economy["merge_fee_fraction"]) * 100.0)
+	var sell_percent := roundi(float(economy["sell_refund_fraction"]) * 100.0)
 	var wave_count := GameData.waves.size()
 	var bonus_hint := ""
 	if GameEvents.has_signal("wave_bonus"):
@@ -71,29 +74,35 @@ func _build_slides() -> Array:
 		},
 		{
 			"title": "The four shapes",
-			"body": "These are the shapes you can buy.",
+			"body":
+			(
+				"Build up to four of each basic shape at a time. Merging frees slots. "
+				+ ("Select a basic tower and click Sell for a %d%% refund." % sell_percent)
+			),
 			"icons":
 			[
-				_shape_icon("triangle", "Sniper\nlong range, fragile"),
+				_shape_icon("triangle", "Sniper\nfocused range, heavy hits"),
 				_shape_icon("square", "Wall\nlots of health"),
 				_shape_icon("circle", "Splash\nhits groups"),
-				_shape_icon("pentagon", "Support\n+25% damage to neighbors"),
+				_shape_icon("pentagon", "Support\n+20% damage and fire rate"),
 			],
 		},
 		{
 			"title": "Merging",
 			"body":
 			(
-				"Click one shape, then click a shape right next to it to merge them. Two "
-				+ "matching shapes become a stronger one for free. A Triangle and a Circle "
-				+ "make a Spike Ball."
+				"Click a shape to see nearby merge options and their prices. Click a matching "
+				+ ("neighbor to merge. The fee is %d%% of the two shapes' prices. " % merge_percent)
+				+ "A Triangle and a Circle can also merge into a Spike Ball."
 			),
 			"icons":
 			[
 				_shape_icon("diamond", "Triangle + Triangle\npierces a whole line"),
 				_shape_icon("rectangle", "Square + Square\nhuge wall"),
 				_shape_icon("oval", "Circle + Circle\nbig splash that slows"),
-				_shape_icon("hexagon", "Pentagon + Pentagon\n+40% damage, heals neighbors"),
+				_shape_icon(
+					"hexagon", "Pentagon + Pentagon\n+30% damage and fire rate\nHeals neighbors"
+				),
 				_shape_icon("spike_ball", "Triangle + Circle\nSpike Ball (unfinished)"),
 			],
 		},
@@ -113,8 +122,8 @@ func _build_slides() -> Array:
 			"body":
 			(
 				"Press Start Wave when you are ready. Use the Speed button beside it to "
-				+ "fast forward.\n\nYou start with 150 Edges. A Triangle next to the track "
-				+ "is a good first tower.\n\nGood luck, the Rot is coming."
+				+ ("fast forward.\n\nYou start with %d Edges. " % int(economy["starting_edges"]))
+				+ "Place towers to cover bends while keeping them out of infection range."
 			),
 			"icons": [],
 		},

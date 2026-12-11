@@ -1,0 +1,17 @@
+{
+	"economy": {
+		"starting_edges": 200,
+		"wave_bonus_base": 40,
+		"wave_bonus_step": 10,
+		"wave_bonus_cap": 60,
+		"full_bounty_waves": 3,
+		"bounty_step": 0.1,
+		"minimum_bounty_multiplier": 0.5,
+		"merge_fee_fraction": 0.25,
+		"sell_refund_fraction": 0.5
+	},
+	"infection": {
+		"rate_bonus_per_extra_eater": 0.15,
+		"max_crowd_rate_bonus": 0.45
+	}
+}

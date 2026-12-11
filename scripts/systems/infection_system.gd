@@ -20,6 +20,8 @@ const ZOMBIE_FOR_SHAPE := {
 
 var _spawner: WaveSpawner = null
 
+@onready var _balance: Dictionary = GameData.balance["infection"]
+
 
 func _ready() -> void:
 	_spawner = get_parent().get_node_or_null("Spawner") as WaveSpawner
@@ -61,6 +63,7 @@ func _assign_targets(zombies: Array) -> void:
 
 func _infection_rate(tower: Tower, zombies: Array) -> float:
 	var best := 0.0
+	var eater_count := 0
 	for z in zombies:
 		if z.health <= 0.0:
 			continue
@@ -68,7 +71,12 @@ func _infection_rate(tower: Tower, zombies: Array) -> float:
 			continue
 		var rate := 1.0 / maxf(0.1, float(z.stats["infect_time"]))
 		best = maxf(best, rate)
-	return best / maxf(1.0, tower.buff_multiplier)
+		eater_count += 1
+	var bonus_per_eater := float(_balance["rate_bonus_per_extra_eater"])
+	var max_crowd_bonus := float(_balance["max_crowd_rate_bonus"])
+	var crowd_bonus := minf(max_crowd_bonus, maxi(0, eater_count - 1) * bonus_per_eater)
+	var tower_time_multiplier := float(tower.stats.get("infection_time_multiplier", 1.0))
+	return best * (1.0 + crowd_bonus) / (tower_time_multiplier * maxf(1.0, tower.buff_multiplier))
 
 
 func _infect(tower: Tower) -> void:
