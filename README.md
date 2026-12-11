@@ -7,7 +7,7 @@ Shape-based tower defense for ECS 179. The zombies are infected shapes ("the Rot
 ## Play it
 
 - **Web version (itch.io):** https://ctran99.itch.io/geometry-rot
-- **Trailer:** [add link] (source video is in the course Trailers folder)
+- **Trailer:** [https://github.com/user-attachments/assets/587a9bd3-e4e6-4bed-a1f8-332ab3a05005] (source video is in the course Trailers folder)
 - **Press kit:** [docs/presskit.md](docs/presskit.md)
 - **Run from source:** install Godot 4.3 or newer (standard build, not .NET), click Import, select `project.godot`, and press F5. The main scene is `scenes/main_menu.tscn`.
 
