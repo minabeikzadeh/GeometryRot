@@ -175,9 +175,43 @@ lin
 - **How it supports the level:** It follows the full cycle: observe a real interaction problem in play, identify its cause, revise the game with the owner's agreement, and verify the result with the same measurement before and after. One problem remains: zombies have no health bar or hit flash, so players still can't easily see splash damage land. I've raised it as a follow-up.
 
 
-### [Teammate name] (willTran64)
+### willTran64
 
-[Add your competency claims here.]
+**Main role — Gameplay Designer (Balance).** I tuned tower stats, build limits, merge costs, infection rates, and wave rewards.
+
+**Sub-role — Gameplay Programmer (Systems Integration).** I added HUD feedback for the balance changes and helped integrate the tutorial, infection, and balance branches.
+
+**AI disclosure.** I used ChatGPT to help diagnose and resolve merge conflicts, run Godot tests, and draft these claims.
+
+#### Claim 1 — Code Standards and Review (Unlocked)
+
+- **Problem** — The build cap needed to stay consistent across the placement code and the HUD. During PR review, teammates also flagged an unintended Godot version change and a missing Circle splash animation.
+- **My contribution and decisions** — I put each basic tower’s `build_limit` in `data/shapes.json`. Both `game_manager.gd` and `hud.gd` read that value, so changing a cap updates what the game enforces and what the player sees. I used the team’s existing `GameEvents` signals to refresh the HUD when towers are placed, merged, or removed. After review, I restored the Godot 4.3 setting in `project.godot` and brought back the `draw_arc()` call in `tower.gd` that shows the Circle’s splash area after a hit.
+- **Evidence** — [Team rules for JSON data and signals](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/docs/STYLE_GUIDE.md#L25-L30), [tower data](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/data/shapes.json#L2-L5), [placement checks](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/core/game_manager.gd#L55-L71), [PR #9 review](https://github.com/minabeikzadeh/GeometryRot/pull/9#issuecomment-7470459749), [Godot version commit](https://github.com/minabeikzadeh/GeometryRot/commit/755a322), [restored splash ring](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/towers/tower.gd#L154-L159).
+- **How it supports the level** — I followed specific conventions from the project’s style guide and used peer review to correct two changes that affected the shared project.
+
+#### Claim 2 — Versioning and Team Development (Developed)
+
+- **Problem** — The tutorial, infection, and balance branches overlapped with teammates’ changes to the HUD, zombie spawning, and tower effects.
+- **My contribution and decisions**
+  - **Tutorial and menu** — I prepared PR #13 as a follow-up to PR #7. In `hud.gd`, I kept the tutorial setup and `main`’s three-speed control. I kept the wave bonus notification conditional so the HUD could run before the infection branch’s bonus signal was available. [Original PR #7](https://github.com/minabeikzadeh/GeometryRot/pull/7) · [Follow-up PR #13](https://github.com/minabeikzadeh/GeometryRot/pull/13) · [HUD resolution](https://github.com/minabeikzadeh/GeometryRot/commit/804ec14)
+  - **Infection and waves** — I worked through the PR #8 conflict after Arya pointed out that split zombies passed their path position in the same argument slot that the infection branch used for health scaling. The resolution gave `spawn_zombie()` separate `progress` and `hp_mult` parameters. The tested code in PR #9 keeps both the infection contact helpers and the slime trail logic in `zombie.gd`. [Arya’s review](https://github.com/minabeikzadeh/GeometryRot/pull/8#discussion_r4820399616) · [Working spawn code](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/systems/wave_spawner.gd#L28-L67) · [Integrated zombie code](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/zombies/zombie.gd#L129-L153)
+  - **Balance** — I used a separate checkout for the PR #9 integration so I could preserve my unfinished local edits. The merge kept the four-Circle build cap from my branch and the 120-pixel splash radius from `main`. I had the result tested in Godot 4.3 and pushed the tested commit to the existing PR branch. [PR #9](https://github.com/minabeikzadeh/GeometryRot/pull/9) · [Merge resolution](https://github.com/minabeikzadeh/GeometryRot/commit/b16b551)
+- **How it supports the level** — I worked through conflicts across related branches, used teammate feedback to decide which behavior to preserve, and kept the resulting changes in the team’s PR workflow.
+
+#### Claim 3 — Interaction Design (Developed)
+
+- **Problem** — Players had to guess which adjacent towers could merge, how much it would cost, and how close they were to a build cap.
+- **My contribution and decisions** — When the player selects a tower, `_show_merge_options()` checks its neighbors against the game’s recipes and shows valid results with their prices. If there’s no valid neighbor, the HUD explains that immediately. I used `MergeManager.merge_fee()` in both the preview and the actual transaction so the price shown on the first click matches the charge on the second. I also added counts such as `3/4` to the build buttons. Those counts update when a tower is placed, merged, or removed by infection, so players can see when a slot opens up.
+- **Evidence** — [HUD event connections](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/ui/hud.gd#L37-L54), [build counts and merge preview](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/ui/hud.gd#L64-L91), [shared merge fee and affordability check](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/systems/merge_manager.gd#L25-L49).
+- **How it supports the level** — I gave players feedback at two decision points. They can see what a merge will do before spending Edges, and they can see their remaining build slots before trying to place another tower.
+
+#### Claim 4 — Engine Usage (Developed)
+
+- **Problem** — The grid showed the selected tower’s range before placement. Once a tower was built, the player could no longer inspect its attack range by hovering over it.
+- **My contribution and decisions** — I extended `GridManager._draw()` to distinguish a buildable cell, a blocked cell, and a cell with a tower. On a buildable cell, the circle previews the selected shape’s range. On an occupied cell, it reads the placed tower’s range from its stats. Support towers skip the attack circle because they affect adjacent cells. I used `is_instance_valid()` before reading the hovered tower, and added `queue_redraw()` to `occupy()` and `free_cell()` so the preview responds to a placement, merge, or infection even when the mouse stays still.
+- **Evidence** — [Grid occupancy and redraw triggers](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/grid/grid_manager.gd#L52-L64), [hover drawing and range selection](https://github.com/minabeikzadeh/GeometryRot/blob/b16b551/scripts/grid/grid_manager.gd#L90-L107), [original balance commit](https://github.com/minabeikzadeh/GeometryRot/commit/40abed9).
+- **How it supports the level** — I used Godot’s drawing and redraw APIs to update the range preview when towers change on the grid and when the player moves the mouse.
 
 ## Folder layout
 
