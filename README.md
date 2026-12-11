@@ -99,7 +99,7 @@ I wrote 20 headless tests for the zombie specials ([tests/test_zombie_specials.g
 - The Circle splash radius change was agreed with Quintin.
 - Will's tower rework and economy changes were integrated with the zombie specials in PR #9.
 
-### Will Tran
+### Chai Tran (willTran64)
 
 #### Main Role: Gameplay Designer (Balance)
 
