@@ -38,7 +38,6 @@ func _run_wave(wave: Dictionary) -> void:
 		GameEvents.wave_cleared.emit(current_wave)
 
 func spawn_zombie(zombie_id: String, progress: float = 0.0, hp_mult: float = 1.0) -> Zombie:
-=======
 ## Spawns a zombie on the path. `progress` is the distance along the path in pixels
 ## (0 = the entrance); split children use it to appear where their parent died.
 
