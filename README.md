@@ -13,7 +13,11 @@ Shape-based tower defense for ECS 179. The zombies are infected shapes ("the Rot
 
 ## Game summary
 
-You defend the Core in the middle of the screen against 12 waves of infected shapes that follow a winding track. You start with Edges (the currency), earn more for each kill and a bonus for each cleared wave, and spend them on four base shapes. Two matching shapes placed side by side can be merged into a stronger shape. Zombies that reach a shape beside the track stop and eat it, so where you build matters. Survive all 12 waves with the Core still standing to win.
+Geometry Rot is a tower defense game where every tower is a shape and every enemy is a shape that's gone bad. Infected shapes, the Rot, march along a winding track toward the Core in the middle of the screen, and you have 12 waves to stop them. You earn Edges, the game's currency, for every kill and a bonus for every cleared wave, and spend them on four base shapes: Triangles that snipe from long range, Squares that hold the line, Circles that splash groups of zombies, and Pentagons that buff their neighbors.
+
+The heart of the game is merging. Two matching shapes placed side by side can be merged into a stronger form: a Diamond that pierces a whole line of zombies, an Oval that splashes and slows, a Rectangle that walls off the track, or a Hexagon that buffs and heals the shapes around it. Each basic shape is capped at four, and merging frees those slots, so planning pairs matters as much as spending.
+
+The Rot fights back. Zombies that reach a shape beside the track stop and eat it, and the shape turns into a zombie itself. Building close to the track gets you more shots but risks feeding the enemy. Some zombies have tricks of their own: Melting Circles leave slime that slows your towers, Hexagon Hosts split into two Jagged Triangles when they die, and Jagged Triangles ignore slows entirely. Survive all 12 waves with the Core still standing to win.
 
 ## How to play (walkthrough)
 
