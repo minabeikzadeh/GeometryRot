@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Edges, Core health, wave counter, shape picker, and short messages. OWNER: Member 3.
 
+# Merge fix: Keep the tutorial setup and main's three-speed control.
+const TutorialScript := preload("res://scripts/ui/tutorial.gd")
 const SPEEDS: Array[float] = [1.0, 2.0, 3.0]
 
 @export var game_manager: GameManager
@@ -22,6 +24,11 @@ func _ready() -> void:
 	GameEvents.wave_started.connect(
 		func(i): wave_label.text = "Wave %d / %d" % [i + 1, GameData.waves.size()]
 	)
+	# Merge fix: The wave bonus signal becomes available when PR #8 lands.
+	if GameEvents.has_signal("wave_bonus"):
+		GameEvents.connect(
+			"wave_bonus", func(a): show_toast("Wave cleared! +%d Edges" % a, Color("#ffd24f"))
+		)
 	GameEvents.placement_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_failed.connect(func(msg): show_toast(msg, Color("#ff6b6b")))
 	GameEvents.merge_completed.connect(
@@ -30,6 +37,8 @@ func _ready() -> void:
 	GameEvents.tower_selected.connect(
 		func(_t): show_toast("Now click an adjacent shape to merge", Color("#cfd8ff"))
 	)
+
+	add_child(TutorialScript.new())
 
 	var group := ButtonGroup.new()
 	for id in ["triangle", "square", "circle", "pentagon"]:
