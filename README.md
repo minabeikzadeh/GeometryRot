@@ -44,7 +44,7 @@ The Rot fights back. Zombies that reach a shape beside the track stop and eat it
 
 ## Team and roles
 
-| Member | GitHub | Main work (confirm and edit) |
+| Member | GitHub | Main work|
 |---|---|---|
 | Mina Beikzadeh | minabeikzadeh | Base game architecture, grid and placement, merge flow, wave flow, infection system, tutorial and main menu, repo setup (PR template, style guide, branch rules, task docs) |
 | Quintin Tucker | qttucker | Gameplay Systems Programmer (tower specials): splash, Oval slow and zombie slow/immunity handling, Diamond pierce beam, Pentagon/Hexagon neighbor buffs and repair, visual feedback for tower effects |
@@ -58,13 +58,24 @@ For each member's source files, commits, and PRs, see the sections below and the
 
 ### Mina Beikzadeh (minabeikzadeh)
 
-#### Main Role:
 
-#### Sub-Role:
+#### Main Role: Gameplay Programmer (Core Systems)
+I built the base game that the rest of the team's work sits on: the grid and tower placement, the click-to-merge flow with adjacency and recipe checks, the wave spawner and wave flow, the Edges economy and Core health, and the `GameEvents` signal bus and JSON data loader that let systems work independently. I also wrote the first version of the infection system, where zombies stop beside a tower, eat it, and turn it into a zombie. Recipes, stats, zombies and waves live in `data/*.json`, so teammates could tune balance without touching code. [Grid and placement](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/grid/grid_manager.gd) · [Merge system](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/systems/merge_manager.gd) · [Wave spawner](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/systems/wave_spawner.gd) · [Signal bus](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/core/game_events.gd) · [Infection system](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/systems/infection_system.gd) · [Infection PR #8](https://github.com/minabeikzadeh/GeometryRot/pull/8)
+
+#### Sub-Role: UI/UX
+I built the player-facing flow around the base game: the main menu with floating shapes and an animated title, the 7-slide tutorial that explains shapes, merging, zombies and infection, the HUD toasts and shape bar, and the Core drawn at the center of the screen. I also generated the winding track and its finer 32 px grid with a script, so new levels only need new waypoints. [Tutorial](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/ui/tutorial.gd) · [Main menu](https://github.com/minabeikzadeh/GeometryRot/blob/main/scripts/ui/main_menu.gd) · [Tutorial PR #7](https://github.com/minabeikzadeh/GeometryRot/pull/7) · [Track generator](https://github.com/minabeikzadeh/GeometryRot/blob/main/tools/make_path.py)
 
 #### Contributions outside of roles:
+* Set up the repo workflow: PR template with a reviewer section, style guide, contributing guide, branch protection on main, and the task list that split ownership by file. [PR template](https://github.com/minabeikzadeh/GeometryRot/blob/main/.github/pull_request_template.md) · [Style guide](https://github.com/minabeikzadeh/GeometryRot/blob/main/docs/STYLE_GUIDE.md) · [Contributing](https://github.com/minabeikzadeh/GeometryRot/blob/main/docs/CONTRIBUTING.md) · [Tasks](https://github.com/minabeikzadeh/GeometryRot/blob/main/docs/TASKS.md)
+* Wrote the issue list for the features I left for teammates (infection, zombie specials, tower specials, sound, levels). [Issues](https://github.com/minabeikzadeh/GeometryRot/blob/main/docs/ISSUES.md)
+* Wrote and filled in the Initial Plan, and the team's readme structure.
+* Reviewed teammates' work: commented on [PR #9](https://github.com/minabeikzadeh/GeometryRot/pull/9) (scope, project version bump, lost splash ring, hardcoded numbers) and merged [PR #10](https://github.com/minabeikzadeh/GeometryRot/pull/10), Arya's fix for duplicate functions that broke main.
 
 #### Joint contributions:
+* My infection system and wave bonus were integrated and tuned by Will in PR #8 and PR #9 (crowd bonus, tower resistance, bonus cap, and spawning infected towers at the nearby path point). The base structure is mine, and the tuning is his.
+* Arya's review of PR #8 caught that my `spawn_zombie` change conflicted with her split-zombie work. Will resolved that conflict and the `hud.gd` conflict from PR #7 ([PR #13](https://github.com/minabeikzadeh/GeometryRot/pull/13)) when merging.
+* Quintin's tower specials (splash, pierce, buffs) and Arya's zombie specials were built on my tower, zombie, grid and signal code.
+* I used Claude (an AI assistant) to help write much of the base code and the docs. I directed the design, tested the game, and made the decisions described in my claims below.
 
 ### Quintin Tucker (qttucker)
 
